@@ -3,7 +3,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-light.svg">
-    <img alt="A candlestick chart whose candles spell MING. Yi Ming, Kuala Lumpur. Finance and computer science student who builds tools where markets meet code." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-light.svg" width="100%">
+    <img alt="A candlestick chart whose candles spell MING. Yi Ming, Kuala Lumpur. Open to internships from April 2027. Finance and computer science student who builds tools where markets meet code." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
@@ -16,8 +16,34 @@
   </picture>
 </p>
 
-<!-- ═══ ABOUT ═══ -->
-I'm Yi Ming, a finance and computer science student in Kuala Lumpur. Most of what I build sits where markets meet code: data toolkits, forecasting apps and dashboards, with websites for small businesses on the side.
+<!-- ═══ BADGES: live follower count and profile views, in the jade/gold palette ═══ -->
+<p align="center">
+  <a href="https://github.com/MaosterM?tab=followers"><img alt="GitHub followers" src="https://img.shields.io/github/followers/MaosterM?style=for-the-badge&logo=github&label=Followers&labelColor=0F3430&color=D6A94A"></a>
+  <img alt="Profile views" src="https://komarev.com/ghpvc/?username=MaosterM&style=for-the-badge&label=Profile+views&color=0F3430">
+  <img alt="Open to internships from April 2027" src="https://img.shields.io/badge/Internships-From_Apr_2027-D6A94A?style=for-the-badge&labelColor=0F3430">
+</p>
+
+<!-- ═══ TYPING LINE: readme-typing-svg in Archivo, gold tuned per theme ═══ -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=Archivo&weight=600&size=20&duration=2800&pause=1200&color=D6A94A&center=true&vCenter=true&width=620&lines=Pulling+Bursa+Malaysia+data+into+pandas;Forecasting+demand+for+F%26B+kitchens;Rebuilding+a+quant+dashboard+on+MEAN;Streaming+IoT+data+through+Kafka+and+Flink">
+    <source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=Archivo&weight=600&size=20&duration=2800&pause=1200&color=9A6E14&center=true&vCenter=true&width=620&lines=Pulling+Bursa+Malaysia+data+into+pandas;Forecasting+demand+for+F%26B+kitchens;Rebuilding+a+quant+dashboard+on+MEAN;Streaming+IoT+data+through+Kafka+and+Flink">
+    <img alt="Pulling Bursa Malaysia data into pandas. Forecasting demand for F&B kitchens. Rebuilding a quant dashboard on MEAN. Streaming IoT data through Kafka and Flink." src="https://readme-typing-svg.demolab.com?font=Archivo&weight=600&size=20&duration=2800&pause=1200&color=9A6E14&center=true&vCenter=true&width=620&lines=Pulling+Bursa+Malaysia+data+into+pandas;Forecasting+demand+for+F%26B+kitchens;Rebuilding+a+quant+dashboard+on+MEAN;Streaming+IoT+data+through+Kafka+and+Flink">
+  </picture>
+</p>
+
+<!-- ═══ ABOUT ME: short emoji list, one fact per line ═══ -->
+## About me
+
+I'm Yi Ming, a finance and computer science student in Kuala Lumpur. Most of what I build sits where markets meet code.
+
+- 🔭 Building **bursakit** (Bursa Malaysia data in pandas) and **Sisa** (demand forecasting for F&B chains)
+- 🌱 Learning real-time streaming with Kafka and Flink SQL, plus the MEAN stack
+- 🎓 Leading data, retrieval and evaluation on my **CivicPulse** capstone
+- 💼 Looking for data science or software engineering internships from April 2027
+- 🌐 Making websites for small businesses through **Webolved**
+- 💬 Ask me about Bursa Malaysia data, pandas or portfolio optimisation
+- ⚡ Fun fact: I want every site I build to move as smoothly as a Persona 5 menu
 
 <!-- ═══ HOLDINGS: one card per project; stars and commit lines refresh daily ═══ -->
 ## Holdings
@@ -84,11 +110,19 @@ My public GitHub activity, charted like a stock. A workflow redraws it every nig
 
 <!-- ═══ CONTACT: uncomment and fill in when you want these links public ═══
 <p>
-  <a href="https://www.linkedin.com/in/YOUR-HANDLE"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-0F3430?style=flat-square&labelColor=0F3430"></a>
-  <a href="mailto:YOU@EXAMPLE.COM"><img alt="Email" src="https://img.shields.io/badge/Email-0F3430?style=flat-square&labelColor=0F3430"></a>
-  <a href="https://YOUR-PORTFOLIO-URL"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-D6A94A?style=flat-square&labelColor=D6A94A"></a>
+  <a href="https://www.linkedin.com/in/YOUR-HANDLE"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-0F3430?style=for-the-badge&labelColor=0F3430"></a>
+  <a href="mailto:YOU@EXAMPLE.COM"><img alt="Email" src="https://img.shields.io/badge/Email-0F3430?style=for-the-badge&labelColor=0F3430"></a>
+  <a href="https://YOUR-PORTFOLIO-URL"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-D6A94A?style=for-the-badge&labelColor=D6A94A"></a>
 </p>
 -->
 
-<!-- ═══ SIGN-OFF ═══ -->
-<p align="center"><sub>Locked and geeked 🕶️ &nbsp; Every graphic here is drawn by <a href="scripts/build.py">scripts/build.py</a> from <a href="profile.toml">profile.toml</a>.</sub></p>
+<!-- ═══ OPEN SOURCE: uncomment and list merged PRs once the first one lands ═══
+## Open source
+
+- **[PyPortfolioOpt](https://github.com/PyPortfolio/PyPortfolioOpt)**: [#PR-NUMBER](https://github.com/PyPortfolio/PyPortfolioOpt/pull/PR-NUMBER) what the PR did, in one line
+-->
+
+<!-- ═══ FOOTER: capsule-render wave in jade, then the sign-off ═══ -->
+<img alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:24564E,100:0F3430&height=120&section=footer&text=Locked%20and%20geeked&fontSize=24&fontColor=E4EFE8&fontAlignY=72" width="100%">
+
+<p align="center"><sub>The header, tape, cards and charts are drawn by <a href="scripts/build.py">scripts/build.py</a> from <a href="profile.toml">profile.toml</a>.</sub></p>
