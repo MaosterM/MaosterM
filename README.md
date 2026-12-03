@@ -3,7 +3,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-light.svg">
-    <img alt="A candlestick chart whose candles spell MING. Yi Ming, Kuala Lumpur. Open to internships from April 2027. Finance and computer science student who builds tools where markets meet code." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-light.svg" width="100%">
+    <img alt="A candlestick chart whose candles spell MING. Yi Ming, Kuala Lumpur. Finance and computer science student who builds tools where markets meet code." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
