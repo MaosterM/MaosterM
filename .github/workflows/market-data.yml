@@ -1,0 +1,57 @@
+# ── Market data: redraw the live SVGs from GitHub's API once a day ──────────
+# Also runs when profile.toml or the art scripts change, so copy edits show
+# up a minute after you push. Commits only when an SVG actually changed.
+
+name: Market data
+
+on:
+  schedule:
+    - cron: "43 16 * * *"        # 00:43 in Kuala Lumpur, every day
+  workflow_dispatch:              # "Run workflow" button in the Actions tab
+  push:
+    branches: [main]
+    paths:
+      - profile.toml
+      - scripts/**
+      - .github/workflows/market-data.yml
+
+permissions:
+  contents: write                 # needed to commit the refreshed SVGs
+
+concurrency:
+  group: market-data
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # ── Get the repo and a Python with the two font libraries ──
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install fonttools brotli
+
+      # ── Fetch data and redraw every SVG in assets/ ──
+      - name: Render assets
+        run: python scripts/build.py
+        env:
+          # PROFILE_TOKEN (optional secret) lets private contributions count;
+          # without it the built-in token reads public activity only.
+          GH_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_LOGIN: ${{ github.repository_owner }}
+
+      # ── Commit only if something changed ──
+      - name: Commit refreshed assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: refresh market data"
+            git push
+          fi

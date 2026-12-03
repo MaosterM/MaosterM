@@ -1,0 +1,92 @@
+# ── Profile content: edit this file, push, and the workflow redraws the art ──
+# Everything the SVGs say comes from here. No code changes needed for copy.
+
+[person]
+login = "MaosterM"
+name = "Yi Ming"
+ticker_word = "MING"   # letters the hero candles spell (supported: M, I, N, G)
+place = "Kuala Lumpur, UTC+08:00"
+status = "Open to internships from April 2027"
+tagline = "Finance and computer science student. I build tools where markets meet code."
+
+# ── Ticker tape: short headlines that scroll under the hero ──
+[[headlines]]
+ticker = "BURSAKIT"
+text = "Bursa Malaysia prices, OPR and MYR rates, straight into pandas"
+
+[[headlines]]
+ticker = "SISA"
+text = "demand forecasting and prep planning for F&B chains"
+
+[[headlines]]
+ticker = "QUANT"
+text = "dashboard rebuild moves to MEAN with live stocks, FX and crypto"
+
+[[headlines]]
+ticker = "CIVICPULSE"
+text = "capstone project; I run data, retrieval and evaluation"
+
+[[headlines]]
+ticker = "EMS"
+text = "JavaFX employee management system on Maven and Gson"
+
+[[headlines]]
+ticker = "NEXT"
+text = "real-time IoT streaming with Kafka and Flink SQL, all in Docker"
+
+[[headlines]]
+ticker = "MAOSTERM"
+text = "open to internships from April 2027"
+
+# ── Holdings: project cards (repo = "owner/name" adds live stars and commits) ──
+[[projects]]
+slug = "bursakit"
+ticker = "BURSAKIT"
+name = "Bursa Malaysia data toolkit"
+repo = "MaosterM/bursakit"
+status = "In progress"
+summary = "Stock prices and Malaysian macro data, like the OPR and MYR exchange rates, as pandas DataFrames with a local cache."
+foot = "Python, pandas"
+
+[[projects]]
+slug = "quant"
+ticker = "QUANT"
+name = "Financial data science dashboard"
+repo = "MaosterM/financial-datascience-dashboard"
+status = "Rebuilding"
+summary = "Portfolio optimisation and market dashboards, being rebuilt on a MEAN stack with live stocks, FX and crypto."
+foot = "Python, Angular, Express, MongoDB"
+
+[[projects]]
+slug = "sisa"
+ticker = "SISA"
+name = "Demand forecasting for F&B"
+repo = "MaosterM/sisa"
+status = "In progress"
+summary = "Forecasts demand for food and beverage chains and turns it into a daily kitchen prep plan."
+foot = "FastAPI, React, MongoDB"
+
+[[projects]]
+slug = "civicpulse"
+ticker = "CIVICPULSE"
+name = "University capstone project"
+status = "In progress"
+summary = "Group project where I lead the data, retrieval and evaluation work."
+foot = "Data, retrieval and eval lead"
+
+# ── Instruments: the stack, grouped. Icon keys live in scripts/art/icons.json ──
+[[stack]]
+sector = "Data and quant"
+items = ["python", "pandas", "r"]
+
+[[stack]]
+sector = "Back end"
+items = ["fastapi", "nodejs", "express", "java", "maven", "php"]
+
+[[stack]]
+sector = "Front end"
+items = ["angular", "react", "nextjs", "typescript", "javascript", "tailwind", "d3"]
+
+[[stack]]
+sector = "Data and delivery"
+items = ["mongodb", "mysql", "kafka", "flink", "docker", "git"]
