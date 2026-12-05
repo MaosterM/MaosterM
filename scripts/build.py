@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from art import cards, hero, market, stack, tape          # noqa: E402
+from art import cards, hero, market, sections, stack, tape          # noqa: E402
 from art.github import fetch_profile, fetch_repo           # noqa: E402
 from art.theme import THEMES                               # noqa: E402
 
@@ -84,6 +84,8 @@ def main() -> int:
         write(out / f"hero-{t}.svg", hero.build(theme, profile["person"]))
         write(out / f"tape-{t}.svg", tape.build(theme, profile["headlines"]))
         write(out / f"stack-{t}.svg", stack.build(theme, profile["stack"]))
+        for sec in profile.get("sections", []):
+            write(out / f"section-{sec['slug']}-{t}.svg", sections.build(theme, sec))
         for p in profile["projects"]:
             card = out / f"card-{p['slug']}-{t}.svg"
             if live or not p.get("repo") or not card.exists():   # keep live cards on offline builds

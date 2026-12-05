@@ -4,7 +4,7 @@
 
 from . import fonts
 from .canvas import Canvas, fmt
-from .draw import panel, polyline, star
+from .draw import panel, polyline, rosette, star
 
 W, H = 420, 180
 PAD = 22
@@ -27,6 +27,13 @@ def build(theme, project, live=None) -> str:
     c = Canvas(W, H, title=f"{project['ticker']}: {project['name']}",
                desc=f"{project['summary']} Status: {project['status']}.")
     c.add(panel(W, H, theme))
+
+    # ── Certificate details: corner rosette and a gold edge, clipped to the card ──
+    c.add(f'<defs><clipPath id="card"><rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="8"/>'
+          f'</clipPath></defs>')
+    c.add(f'<g clip-path="url(#card)">'
+          + rosette(W - 18, 18, 92, theme.muted, theme.guilloche * 2.2)
+          + f'<rect x="0" y="0" width="4" height="{H}" fill="{theme.gold}"/></g>')
 
     # ── Row 1: ticker on the left, stars (if public) on the right ──
     c.text(PAD, 42, project["ticker"], "display", 20, theme.ink)

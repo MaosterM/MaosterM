@@ -6,7 +6,7 @@ login = "MaosterM"
 name = "Yi Ming"
 ticker_word = "MING"   # letters the hero candles spell (supported: M, I, N, G)
 place = "Kuala Lumpur, UTC+08:00"
-status = "Open to internships from April 2027"
+status = "Now building bursakit and Sisa"
 tagline = "Finance and computer science student. I build tools where markets meet code."
 
 # ── Ticker tape: short headlines that scroll under the hero ──
@@ -35,8 +35,8 @@ ticker = "NEXT"
 text = "real-time IoT streaming with Kafka and Flink SQL, all in Docker"
 
 [[headlines]]
-ticker = "MAOSTERM"
-text = "open to internships from April 2027"
+ticker = "WEBOLVED"
+text = "websites for small businesses, from landing pages to growth"
 
 # ── Holdings: project cards (repo = "owner/name" adds live stars and commits) ──
 [[projects]]
@@ -73,6 +73,32 @@ name = "University capstone project"
 status = "In progress"
 summary = "Group project where I lead the data, retrieval and evaluation work."
 foot = "Data, retrieval and eval lead"
+
+# ── Section banners: the headings between each block of the README ──
+[[sections]]
+slug = "about"
+title = "About me"
+note = "Finance and computer science, Kuala Lumpur"
+
+[[sections]]
+slug = "holdings"
+title = "Holdings"
+note = "What I'm building now, with 26 weeks of commits per repo"
+
+[[sections]]
+slug = "instruments"
+title = "Instruments"
+note = "The stack, grouped by what it's for"
+
+[[sections]]
+slug = "market"
+title = "Market data"
+note = "My public GitHub activity, charted like a stock and redrawn nightly"
+
+[[sections]]
+slug = "bell"
+title = "Closing bell"
+note = "My contribution grid, played as arcade games"
 
 # ── Instruments: the stack, grouped. Icon keys live in scripts/art/icons.json ──
 [[stack]]

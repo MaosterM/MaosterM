@@ -54,3 +54,17 @@ def star(cx, cy, r, color) -> str:
 # ── Smooth-ish polyline path through points (straight segments, rounded joins) ──
 def polyline(points) -> str:
     return "M" + " L".join(f"{fmt(float(x))},{fmt(float(y))}" for x, y in points)
+
+
+# ── Rosette: a spirograph curve (hypotrochoid), the seal on banknotes and share certificates ──
+def rosette(cx, cy, r, color, opacity, petals=18, steps=720) -> str:
+    big, small = r, r / petals * 5                         # ring radii: ratio sets the petal count
+    d = r * 0.62                                           # pen offset: how deep the loops cut in
+    pts = []
+    for i in range(steps + 1):
+        t = i / steps * 2 * math.pi * 5                    # five turns close the curve
+        x = (big - small) * math.cos(t) + d * math.cos((big - small) / small * t)
+        y = (big - small) * math.sin(t) - d * math.sin((big - small) / small * t)
+        pts.append(f"{fmt(cx + x * 0.62)},{fmt(cy + y * 0.62)}")
+    return (f'<path d="M{" L".join(pts)}Z" fill="none" stroke="{color}" stroke-width=".6" '
+            f'opacity="{fmt(opacity)}"/>')

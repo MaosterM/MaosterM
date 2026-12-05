@@ -120,6 +120,11 @@ def build(theme, data=None) -> str:
     c.add(f'<path d="{polyline(zip(xs, (wy(v) for v in avg)))}" fill="none" stroke="{theme.gold}" '
           f'stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>')
     c.add(f'<circle cx="{fmt(pts[-1][0])}" cy="{fmt(pts[-1][1])}" r="3.2" fill="{theme.gold}"/>')
+    c.style(".pulse{opacity:0;animation:pulse 2.6s ease-out 1s infinite both}"
+            "@keyframes pulse{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(3)}}")
+    c.add(f'<circle class="pulse" style="transform-origin:{fmt(pts[-1][0])}px {fmt(pts[-1][1])}px" '
+          f'cx="{fmt(pts[-1][0])}" cy="{fmt(pts[-1][1])}" r="3.2" fill="none" stroke="{theme.gold}" '
+          f'stroke-width="1.4"/>')                          # "this week" breathes
 
     # ── 52-week high marker ──
     hi = max(range(len(weeks)), key=lambda i: weeks[i])
