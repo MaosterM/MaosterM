@@ -135,7 +135,14 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
 </picture>
 
 <!-- ACTIVITY:START -->
-_Filled in by the Market data workflow on its next run._
+| Date | Activity |
+| :-- | :-- |
+| 28 Nov | Pushed to [MaosterM/sisa](https://github.com/MaosterM/sisa) |
+| 26 Nov | Pushed to [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (2 pushes) |
+| 26 Nov | Opened []() in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
+| 23 Nov | Pushed to [MaosterM/MingFolio](https://github.com/MaosterM/MingFolio) (6 pushes) |
+| 24 Nov | Opened []() in [MaosterM/MingFolio](https://github.com/MaosterM/MingFolio) |
+| 24 Nov | Opened []() in [MaosterM/MingFolio](https://github.com/MaosterM/MingFolio) |
 <!-- ACTIVITY:END -->
 
 <!-- ═══ CLOSING BELL: contribution snake from .github/workflows/closing-bell.yml ═══ -->
