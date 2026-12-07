@@ -83,9 +83,9 @@ def build(theme, data=None) -> str:
         pct = round((last4 - prev4) / prev4 * 100)
         up = pct >= 0
         msg = f"{abs(pct)}% vs the 4 weeks before"
-        c.text(W - 26, 68, msg, "label", 14, theme.gold if up else theme.red, anchor="end")
+        c.text(W - 26, 68, msg, "label", 14, (theme.up or theme.gold) if up else theme.red, anchor="end")
         c.add(triangle(W - 26 - fonts.measure(msg, "label", 14) - 9, 63.5, 8,
-                       theme.gold if up else theme.red, up=up))
+                       (theme.up or theme.gold) if up else theme.red, up=up))
 
     # ── Legend: says what each mark means ──
     lx = 26
@@ -95,7 +95,7 @@ def build(theme, data=None) -> str:
                   f'<rect x="{lx + 5}" y="88" width="3" height="6" fill="{theme.muted}"/>')
             sw = 10
         else:
-            colour = theme.ink if kind == "line" else theme.gold
+            colour = (theme.up or theme.ink) if kind == "line" else theme.gold
             c.add(f'<line x1="{lx}" x2="{lx + 18}" y1="89" y2="89" stroke="{colour}" stroke-width="2"/>')
             sw = 18
         c.text(lx + sw + 7, 93.5, label, "label", 13, theme.muted)
@@ -112,10 +112,11 @@ def build(theme, data=None) -> str:
         c.text(X1 + 10, gy + 4.5, f"{round(top * frac):,}", "label", 12.5, theme.muted, tnum=True)
 
     # ── Weekly "price" line with a faint area, then the gold average ──
+    line = theme.up or theme.ink                          # the "price" line uses the rising colour
     pts = list(zip(xs, (wy(v) for v in weeks)))
     c.add(f'<path d="{polyline(pts)} L{fmt(X1)},{fmt(Y1)} L{fmt(X0)},{fmt(Y1)}Z" '
-          f'fill="{theme.ink}" opacity=".07"/>')
-    c.add(f'<path d="{polyline(pts)}" fill="none" stroke="{theme.ink}" stroke-width="1.8" '
+          f'fill="{line}" opacity=".10"/>')
+    c.add(f'<path d="{polyline(pts)}" fill="none" stroke="{line}" stroke-width="1.8" '
           f'stroke-linejoin="round"/>')
     c.add(f'<path d="{polyline(zip(xs, (wy(v) for v in avg)))}" fill="none" stroke="{theme.gold}" '
           f'stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>')

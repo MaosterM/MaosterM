@@ -16,10 +16,9 @@
   </picture>
 </p>
 
-<!-- ═══ BADGES: followers, profile views and bursakit stars, in the jade/gold palette ═══ -->
+<!-- ═══ BADGES: followers and bursakit stars, in the jade/gold palette ═══ -->
 <p align="center">
   <a href="https://github.com/MaosterM?tab=followers"><img alt="GitHub followers" src="https://img.shields.io/github/followers/MaosterM?style=for-the-badge&logo=github&label=Followers&labelColor=0F3430&color=D6A94A"></a>
-  <img alt="Profile views" src="https://komarev.com/ghpvc/?username=MaosterM&style=for-the-badge&label=Profile+views&color=0F3430">
   <a href="https://github.com/MaosterM/bursakit"><img alt="bursakit stars" src="https://img.shields.io/github/stars/MaosterM/bursakit?style=for-the-badge&logo=python&logoColor=E4EFE8&label=bursakit&labelColor=0F3430&color=D6A94A"></a>
 </p>
 
@@ -32,21 +31,39 @@
   </picture>
 </p>
 
-<!-- ═══ ABOUT ME: banner, then a short emoji list, one fact per line ═══ -->
+<!-- ═══ ABOUT ME: summary, then focus areas as a two-column table ═══ -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-about-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-about-light.svg">
   <img alt="About me" src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-about-light.svg" width="100%">
 </picture>
 
-I'm Yi Ming, a finance and computer science student in Kuala Lumpur. Most of what I build sits where markets meet code.
+I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build data tools for markets and businesses: clean data pipelines, forecasting models and the dashboards that make them usable. I care about getting the numbers right and making them easy to read.
 
-- 🔭 Building **bursakit** (Bursa Malaysia data in pandas) and **Sisa** (demand forecasting for F&B chains)
-- 🌱 Learning real-time streaming with Kafka and Flink SQL, plus the MEAN stack
-- 🎓 Leading data, retrieval and evaluation on my **CivicPulse** capstone
-- 🌐 Making websites for small businesses through **Webolved**
-- 💬 Ask me about Bursa Malaysia data, pandas or portfolio optimisation
-- ⚡ Fun fact: I want every site I build to move as smoothly as a Persona 5 menu
+<table>
+  <tr>
+    <td valign="top" width="50%">
+      <b>Quantitative finance</b><br>
+      Market data pipelines for Bursa Malaysia, portfolio optimisation and FX direction forecasting.
+    </td>
+    <td valign="top" width="50%">
+      <b>Data science</b><br>
+      Demand forecasting for F&amp;B chains, plus retrieval and evaluation work on my capstone, CivicPulse.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <b>Software engineering</b><br>
+      APIs in FastAPI and Express, MEAN and React front ends, Java with JavaFX and Maven.
+    </td>
+    <td valign="top">
+      <b>Web</b><br>
+      Websites for small businesses through Webolved, from landing pages to growth work.
+    </td>
+  </tr>
+</table>
+
+**Currently** building bursakit and Sisa, and learning real-time streaming with Kafka and Flink SQL.
 
 <!-- ═══ HOLDINGS: one card per project; stars and commit lines refresh daily ═══ -->
 <picture>
@@ -110,17 +127,22 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. Most of wha
   <img alt="Weekly GitHub contributions over the last 52 weeks with a 4-week average, daily volume, streaks and languages." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/market-light.svg" width="100%">
 </picture>
 
-<!-- ═══ CLOSING BELL: Breakout (arcade.yml) and snake (closing-bell.yml) on the contribution grid ═══ -->
+<!-- ═══ RECENT ACTIVITY: filled in nightly by scripts/build.py between the markers ═══ -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-activity-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-activity-light.svg">
+  <img alt="Recent activity" src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-activity-light.svg" width="100%">
+</picture>
+
+<!-- ACTIVITY:START -->
+_Filled in by the Market data workflow on its next run._
+<!-- ACTIVITY:END -->
+
+<!-- ═══ CLOSING BELL: contribution snake from .github/workflows/closing-bell.yml ═══ -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-bell-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-bell-light.svg">
-  <img alt="Closing bell: my contribution grid as arcade games" src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-bell-light.svg" width="100%">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/pacman-output/breakout-contribution-graph-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/pacman-output/breakout-contribution-graph.svg">
-  <img alt="A game of Breakout played on my contribution grid." src="https://raw.githubusercontent.com/MaosterM/MaosterM/pacman-output/breakout-contribution-graph.svg" width="100%">
+  <img alt="Closing bell: my contribution grid" src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-bell-light.svg" width="100%">
 </picture>
 
 <picture>
@@ -144,6 +166,6 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. Most of wha
 -->
 
 <!-- ═══ FOOTER: capsule-render wave in jade, then the sign-off ═══ -->
-<img alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:24564E,100:0F3430&height=120&section=footer&text=Locked%20and%20geeked&fontSize=24&fontColor=E4EFE8&fontAlignY=72" width="100%">
+<img alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:24564E,100:0F3430&height=120&section=footer&text=Thanks%20for%20visiting&fontSize=24&fontColor=E4EFE8&fontAlignY=72" width="100%">
 
 <p align="center"><sub>The header, tape, cards and charts are drawn by <a href="scripts/build.py">scripts/build.py</a> from <a href="profile.toml">profile.toml</a>.</sub></p>

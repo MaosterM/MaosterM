@@ -7,7 +7,7 @@ import random
 
 from . import fonts
 from .canvas import Canvas, fmt
-from .draw import guilloche, panel, polyline
+from .draw import panel, polyline
 
 W, H = 860, 330
 ROWS = 9            # letter grid height
@@ -101,7 +101,11 @@ def build(theme, person) -> str:
 
     # ── Ground, banknote texture, gridlines ──
     c.add(panel(W, H, theme))
-    c.add(guilloche(1, W - 1, 168, 62, 18, theme.muted, theme.guilloche, seed=0.4))
+    # terminal scanlines: one hairline every 3px across the panel, clipped to its corners
+    c.add(f'<defs><pattern id="scan" width="6" height="3" patternUnits="userSpaceOnUse">'
+          f'<rect width="6" height="1" fill="{theme.ink}" opacity="{fmt(theme.scanlines)}"/></pattern>'
+          f'<clipPath id="panel"><rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="8"/></clipPath></defs>'
+          f'<rect width="{W}" height="{H}" fill="url(#scan)" clip-path="url(#panel)"/>')
     for gy in (TOP - 4, TOP + 40, TOP + 84, TOP + 128, TOP + 172):
         c.add(f'<line x1="24" x2="{fmt(AXIS_X)}" y1="{fmt(gy)}" y2="{fmt(gy)}" '
               f'stroke="{theme.grid}" stroke-width="1"/>')
@@ -127,7 +131,8 @@ def build(theme, person) -> str:
 
     # ── Candles: wick line + body, grouped so they print together ──
     for i, k in enumerate(series):
-        colour = theme.ink if k["up"] else theme.red
+        up_colour = (theme.up or theme.ink) if (theme.letters_up or not k.get("letter")) else theme.ink
+        colour = up_colour if k["up"] else theme.red
         alpha = 1 if k.get("letter") else 0.5            # context candles stay quiet
         top, bot = min(k["open"], k["close"]), max(k["open"], k["close"])
         delay = 120 + i * 44

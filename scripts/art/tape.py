@@ -20,7 +20,7 @@ def _run(c, theme, headlines, x0, y):
         x += fonts.measure(h["ticker"], "label_b", SIZE, 0.4 / SIZE) + 8
         c.text(x, y, h["text"], "label", SIZE, theme.ink)
         x += fonts.measure(h["text"], "label", SIZE) + GAP
-        c.add(triangle(x - GAP / 2, y - 5, 7, theme.muted, up=True))  # separator
+        c.add(triangle(x - GAP / 2, y - 5, 7, theme.up or theme.muted, up=True))  # separator
     return x - x0
 
 

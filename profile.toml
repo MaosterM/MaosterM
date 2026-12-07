@@ -78,7 +78,7 @@ foot = "Data, retrieval and eval lead"
 [[sections]]
 slug = "about"
 title = "About me"
-note = "Finance and computer science, Kuala Lumpur"
+note = "Data tools for markets and businesses"
 
 [[sections]]
 slug = "holdings"
@@ -96,9 +96,14 @@ title = "Market data"
 note = "My public GitHub activity, charted like a stock and redrawn nightly"
 
 [[sections]]
+slug = "activity"
+title = "Recent activity"
+note = "Latest public work across my repos, refreshed nightly"
+
+[[sections]]
 slug = "bell"
 title = "Closing bell"
-note = "My contribution grid, played as arcade games"
+note = "A year of contributions, one square at a time"
 
 # ── Instruments: the stack, grouped. Icon keys live in scripts/art/icons.json ──
 [[stack]]

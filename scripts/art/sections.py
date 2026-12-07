@@ -30,7 +30,7 @@ def build(theme, section) -> str:
         close = price - rng.uniform(2.5, 6) + rng.uniform(-3, 3)
         x = candles_x + i * 13
         top, bot = min(price, close), max(price, close)
-        colour = theme.gold if i == 6 else (theme.ink if close < price else theme.red)
+        colour = theme.gold if i == 6 else ((theme.up or theme.ink) if close < price else theme.red)
         c.add(f'<line x1="{fmt(x)}" x2="{fmt(x)}" y1="{fmt(top - rng.uniform(2, 4))}" '
               f'y2="{fmt(bot + rng.uniform(2, 4))}" stroke="{colour}" stroke-width="1.2"/>'
               f'<rect x="{fmt(x - 3.8)}" y="{fmt(top)}" width="7.6" height="{fmt(max(bot - top, 3))}" '

@@ -125,3 +125,42 @@ def fetch_repo(token, full_name, today=None, weeks=26, max_pages=5):
             break
         cursor = history["pageInfo"]["endCursor"]
     return {"stars": stars, "weeks": counts}
+
+
+# ── Recent public activity (REST events feed) for the README's activity list ──
+def fetch_activity(token, login, limit=6):
+    req = urllib.request.Request(
+        f"https://api.github.com/users/{login}/events/public?per_page=60",
+        headers={"Authorization": f"bearer {token}", "User-Agent": "profile-art",
+                 "Accept": "application/vnd.github+json"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        events = json.load(resp)
+    items, pushed = [], {}
+    for ev in events:                                     # newest first
+        repo = ev["repo"]["name"]
+        if repo.lower() == f"{login}/{login}".lower():    # skip the profile repo's own bot commits
+            continue
+        day = ev["created_at"][:10]
+        kind, p = ev["type"], ev.get("payload", {})
+        if kind == "PushEvent":
+            if repo in pushed:                            # fold repeat pushes into one line
+                pushed[repo]["count"] += 1
+                continue
+            pushed[repo] = {"kind": "push", "repo": repo, "date": day, "count": 1}
+            items.append(pushed[repo])
+        elif kind == "PullRequestEvent" and p.get("action") in ("opened", "closed"):
+            pr = p.get("pull_request", {})
+            if p["action"] == "closed" and not pr.get("merged"):
+                continue
+            items.append({"kind": "merged" if p["action"] == "closed" else "opened", "repo": repo,
+                          "date": day, "title": pr.get("title", ""), "url": pr.get("html_url", "")})
+        elif kind == "CreateEvent" and p.get("ref_type") == "repository":
+            items.append({"kind": "created", "repo": repo, "date": day})
+        elif kind == "ReleaseEvent" and p.get("action") == "published":
+            rel = p.get("release", {})
+            items.append({"kind": "release", "repo": repo, "date": day,
+                          "title": rel.get("tag_name", ""), "url": rel.get("html_url", "")})
+        if len(items) >= limit:
+            break
+    return items[:limit]

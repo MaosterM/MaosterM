@@ -18,8 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from art import cards, hero, market, sections, stack, tape          # noqa: E402
-from art.github import fetch_profile, fetch_repo           # noqa: E402
+from art import activity, cards, hero, market, sections, stack, tape          # noqa: E402
+from art.github import fetch_activity, fetch_profile, fetch_repo           # noqa: E402
 from art.theme import THEMES                               # noqa: E402
 
 
@@ -64,7 +64,7 @@ def main() -> int:
     # ── Live data: fetched first, so a failed fetch leaves yesterday's art untouched ──
     token = os.environ.get("GH_TOKEN")
     login = os.environ.get("GH_LOGIN") or profile["person"]["login"]
-    live, repos = None, {}
+    live, repos, events = None, {}, None
     if args.demo:
         live, repos = demo_data(profile)
     elif token:
@@ -72,6 +72,7 @@ def main() -> int:
             live = fetch_profile(token, login)
             repos = {p["repo"]: fetch_repo(token, p["repo"])
                      for p in profile["projects"] if p.get("repo")}
+            events = fetch_activity(token, login)
         except Exception as err:                         # network/API trouble: keep old files
             print(f"GitHub fetch failed, leaving assets as they are: {err}", file=sys.stderr)
             return 1
@@ -92,6 +93,11 @@ def main() -> int:
                 write(card, cards.build(theme, p, repos.get(p.get("repo"))))
         if live or not (out / f"market-{t}.svg").exists():    # never replace real data with a blank
             write(out / f"market-{t}.svg", market.build(theme, live))
+
+    # ── Recent activity list inside README.md (only with fresh data, never in --demo) ──
+    if events is not None:
+        readme = ROOT / "README.md"
+        write(readme, activity.splice(readme.read_text(), activity.render(events)))
     return 0
 
 
