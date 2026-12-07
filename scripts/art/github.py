@@ -128,39 +128,53 @@ def fetch_repo(token, full_name, today=None, weeks=26, max_pages=5):
 
 
 # ── Recent public activity (REST events feed) for the README's activity list ──
-def fetch_activity(token, login, limit=6):
-    req = urllib.request.Request(
-        f"https://api.github.com/users/{login}/events/public?per_page=60",
-        headers={"Authorization": f"bearer {token}", "User-Agent": "profile-art",
-                 "Accept": "application/vnd.github+json"},
-    )
+def _rest(token, url):
+    req = urllib.request.Request(url, headers={"Authorization": f"bearer {token}", "User-Agent": "profile-art",
+                                               "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        events = json.load(resp)
-    items, pushed = [], {}
-    for ev in events:                                     # newest first
+        return json.load(resp)
+
+
+def _pull(token, repo, number):
+    """The events feed no longer carries PR titles or merge state, so ask the PR endpoint."""
+    try:
+        pr = _rest(token, f"https://api.github.com/repos/{repo}/pulls/{number}")
+        return pr.get("title", ""), pr.get("html_url", ""), bool(pr.get("merged_at"))
+    except Exception:                                     # deleted or hidden PR: fall back to its number
+        return "", f"https://github.com/{repo}/pull/{number}", False
+
+
+def fetch_activity(token, login, limit=6):
+    events = _rest(token, f"https://api.github.com/users/{login}/events/public?per_page=60")
+    items, pushed, seen_prs = [], {}, set()
+    for ev in events:
         repo = ev["repo"]["name"]
         if repo.lower() == f"{login}/{login}".lower():    # skip the profile repo's own bot commits
             continue
         day = ev["created_at"][:10]
         kind, p = ev["type"], ev.get("payload", {})
         if kind == "PushEvent":
-            if repo in pushed:                            # fold repeat pushes into one line
+            if repo in pushed:                            # fold repeat pushes into one line, keep newest date
                 pushed[repo]["count"] += 1
+                pushed[repo]["date"] = max(pushed[repo]["date"], day)
                 continue
             pushed[repo] = {"kind": "push", "repo": repo, "date": day, "count": 1}
             items.append(pushed[repo])
         elif kind == "PullRequestEvent" and p.get("action") in ("opened", "closed"):
-            pr = p.get("pull_request", {})
-            if p["action"] == "closed" and not pr.get("merged"):
+            number = p.get("number") or p.get("pull_request", {}).get("number")
+            if not number or (repo, number) in seen_prs:  # one line per PR, newest state wins
                 continue
-            items.append({"kind": "merged" if p["action"] == "closed" else "opened", "repo": repo,
-                          "date": day, "title": pr.get("title", ""), "url": pr.get("html_url", "")})
+            seen_prs.add((repo, number))
+            title, url, merged = _pull(token, repo, number)
+            if p["action"] == "closed" and not merged:
+                continue
+            items.append({"kind": "merged" if merged else "opened", "repo": repo, "date": day,
+                          "title": title or f"pull request #{number}", "url": url})
         elif kind == "CreateEvent" and p.get("ref_type") == "repository":
             items.append({"kind": "created", "repo": repo, "date": day})
         elif kind == "ReleaseEvent" and p.get("action") == "published":
             rel = p.get("release", {})
             items.append({"kind": "release", "repo": repo, "date": day,
-                          "title": rel.get("tag_name", ""), "url": rel.get("html_url", "")})
-        if len(items) >= limit:
-            break
+                          "title": rel.get("tag_name", "") or "a release", "url": rel.get("html_url", "")})
+    items.sort(key=lambda e: e["date"], reverse=True)     # feed order isn't strictly by date
     return items[:limit]
