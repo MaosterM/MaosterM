@@ -137,12 +137,12 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
 <!-- ACTIVITY:START -->
 | Date | Activity |
 | :-- | :-- |
+| 8 Dec | Pushed to [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (4 pushes) |
+| 8 Dec | Merged [feat: connect to MongoDB and report it in the health route](https://github.com/MaosterM/financial-datascience-dashboard/pull/13) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
+| 8 Dec | Merged [ci: run lint, format check and tests on every pull request](https://github.com/MaosterM/financial-datascience-dashboard/pull/12) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
+| 8 Dec | Merged [test: add Jest and Supertest tests for GET /health](https://github.com/MaosterM/financial-datascience-dashboard/pull/11) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
 | 28 Nov | Pushed to [MaosterM/sisa](https://github.com/MaosterM/sisa) |
-| 26 Nov | Pushed to [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (2 pushes) |
 | 26 Nov | Merged [chore: fix server package metadata](https://github.com/MaosterM/financial-datascience-dashboard/pull/10) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
-| 24 Nov | Pushed to [MaosterM/MingFolio](https://github.com/MaosterM/MingFolio) (14 pushes) |
-| 24 Nov | Merged [Ignore local Claude settings](https://github.com/MaosterM/MingFolio/pull/5) in [MaosterM/MingFolio](https://github.com/MaosterM/MingFolio) |
-| 24 Nov | Merged [Add GitHub projects and LinkedIn details](https://github.com/MaosterM/MingFolio/pull/4) in [MaosterM/MingFolio](https://github.com/MaosterM/MingFolio) |
 <!-- ACTIVITY:END -->
 
 <!-- ═══ CLOSING BELL: contribution snake from .github/workflows/closing-bell.yml ═══ -->
