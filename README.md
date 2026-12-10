@@ -137,12 +137,12 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
 <!-- ACTIVITY:START -->
 | Date | Activity |
 | :-- | :-- |
-| 8 Dec | Pushed to [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (4 pushes) |
+| 10 Dec | Opened [fix: check stored overlap on head fetches for restated prices](https://github.com/MaosterM/bursakit/pull/13) in [MaosterM/bursakit](https://github.com/MaosterM/bursakit) |
+| 9 Dec | Released [v0.1.2](https://github.com/MaosterM/bursakit/releases/tag/v0.1.2) of [MaosterM/bursakit](https://github.com/MaosterM/bursakit) |
+| 9 Dec | Merged [release: 0.1.2](https://github.com/MaosterM/bursakit/pull/12) in [MaosterM/bursakit](https://github.com/MaosterM/bursakit) |
+| 8 Dec | Pushed to [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (6 pushes) |
 | 8 Dec | Merged [feat: connect to MongoDB and report it in the health route](https://github.com/MaosterM/financial-datascience-dashboard/pull/13) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
 | 8 Dec | Merged [ci: run lint, format check and tests on every pull request](https://github.com/MaosterM/financial-datascience-dashboard/pull/12) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
-| 8 Dec | Merged [test: add Jest and Supertest tests for GET /health](https://github.com/MaosterM/financial-datascience-dashboard/pull/11) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
-| 28 Nov | Pushed to [MaosterM/sisa](https://github.com/MaosterM/sisa) |
-| 26 Nov | Merged [chore: fix server package metadata](https://github.com/MaosterM/financial-datascience-dashboard/pull/10) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
 <!-- ACTIVITY:END -->
 
 <!-- ═══ CLOSING BELL: contribution snake from .github/workflows/closing-bell.yml ═══ -->
