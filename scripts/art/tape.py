@@ -1,10 +1,51 @@
-# ── Ticker tape: real project headlines crawling right to left ──────────────
+# ── Ticker tape: latest releases and merges crawling right to left ─────────
+# Headlines come from public activity (see news()); profile.toml's headlines
+# fill in during quiet weeks or before the first live build.
 # The headline run is drawn twice, side by side, and slid left by exactly one
 # run width, so the loop is seamless. With reduced motion it simply sits still.
+
+import re
 
 from . import fonts
 from .canvas import Canvas, fmt
 from .draw import panel, triangle
+
+NEWS_MAX = 6        # most recent shipped events on the tape
+NEWS_MIN = 4        # fewer than this and the profile.toml headlines fill the rest
+TITLE_MAX = 64      # characters; longer PR titles are cut at a word
+
+
+# ── News: turn shipped activity (releases, merges, new repos) into headlines ──
+def _clean(title):
+    """'feat(api): add X' -> 'add X', cut at a word if long."""
+    title = re.sub(r"^\w+(\([^)]*\))?!?:\s*", "", title).strip()
+    if len(title) > TITLE_MAX:
+        title = title[:TITLE_MAX].rsplit(" ", 1)[0] + "…"
+    return title
+
+
+def news(events, projects, fallback):
+    """Headlines from live events, labelled with each project's ticker; padded from profile.toml."""
+    tickers = {p["repo"].lower(): p["ticker"] for p in projects if p.get("repo")}
+    out = []
+    for e in events or []:
+        name = e["repo"].split("/", 1)[-1]
+        ticker = tickers.get(e["repo"].lower(), name.upper())
+        if e["kind"] == "release":
+            text = f"{e['title']} released"
+        elif e["kind"] == "merged":
+            text = _clean(e["title"])
+        elif e["kind"] == "created":
+            text = "new repository"
+        else:                                             # pushes and open PRs are not news yet
+            continue
+        if text and {"ticker": ticker, "text": text} not in out:
+            out.append({"ticker": ticker, "text": text})
+        if len(out) == NEWS_MAX:
+            break
+    if len(out) < NEWS_MIN:                              # quiet weeks: standing headlines fill in
+        out += [h for h in fallback if h["ticker"] not in {n["ticker"] for n in out}][:NEWS_MAX - len(out)]
+    return out
 
 W, H = 860, 40
 NARROW_BELOW = 480  # rendered px; on a phone the tape is about 340px wide

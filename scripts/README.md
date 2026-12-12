@@ -6,7 +6,7 @@ The words come from `profile.toml`; the numbers come from GitHub's API.
 | File | What it draws | Updates |
 | --- | --- | --- |
 | `assets/hero-*.svg` | Candlestick chart spelling MING, name, status, tagline | When `profile.toml` changes |
-| `assets/tape-*.svg` | Scrolling headlines | When `profile.toml` changes |
+| `assets/tape-*.svg` | Latest releases and merges, padded from `profile.toml` | Daily |
 | `assets/card-*-*.svg` | Project cards with stars and 26-week commit lines | Daily |
 | `assets/stack-*.svg` | Stack board (Simple Icons glyphs, CC0) | When `profile.toml` changes |
 | `assets/market-*.svg` | 52-week contribution chart, streaks, languages | Daily |

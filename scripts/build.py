@@ -40,7 +40,17 @@ def demo_data(profile):
     }
     repos = {p["repo"]: {"stars": rng.randint(0, 9), "weeks": [max(0, int(rng.gauss(4, 3))) for _ in range(26)]}
              for p in profile["projects"] if p.get("repo")}
-    return live, repos
+    day = today.isoformat()
+    events = [
+        {"kind": "release", "repo": "MaosterM/bursakit", "date": day, "title": "v0.1.2", "url": ""},
+        {"kind": "merged", "repo": "MaosterM/financial-datascience-dashboard", "date": day,
+         "title": "feat: add structured logging and a central error handler", "url": ""},
+        {"kind": "push", "repo": "MaosterM/sisa", "date": day, "count": 3},
+        {"kind": "created", "repo": "MaosterM/klypt", "date": day},
+        {"kind": "merged", "repo": "MaosterM/klypt", "date": day,
+         "title": "feat: scaffold Next.js app with Tailwind", "url": ""},
+    ]
+    return live, repos, events
 
 
 # ── Write a file only when its bytes change, so git sees no churn ──
@@ -66,13 +76,13 @@ def main() -> int:
     login = os.environ.get("GH_LOGIN") or profile["person"]["login"]
     live, repos, events = None, {}, None
     if args.demo:
-        live, repos = demo_data(profile)
+        live, repos, events = demo_data(profile)
     elif token:
         try:
             live = fetch_profile(token, login)
             repos = {p["repo"]: fetch_repo(token, p["repo"])
                      for p in profile["projects"] if p.get("repo")}
-            events = fetch_activity(token, login)
+            events = fetch_activity(token, login, limit=30)
         except Exception as err:                         # network/API trouble: keep old files
             print(f"GitHub fetch failed, leaving assets as they are: {err}", file=sys.stderr)
             return 1
@@ -83,7 +93,9 @@ def main() -> int:
     for theme in THEMES:
         t = theme.name
         write(out / f"hero-{t}.svg", hero.build(theme, profile["person"]))
-        write(out / f"tape-{t}.svg", tape.build(theme, profile["headlines"]))
+        if events is not None or not (out / f"tape-{t}.svg").exists():   # keep live news on offline builds
+            headlines = tape.news(events, profile["projects"], profile["headlines"])
+            write(out / f"tape-{t}.svg", tape.build(theme, headlines))
         write(out / f"stack-{t}.svg", stack.build(theme, profile["stack"]))
         for sec in profile.get("sections", []):
             write(out / f"section-{sec['slug']}-{t}.svg", sections.build(theme, sec))
@@ -95,9 +107,9 @@ def main() -> int:
             write(out / f"market-{t}.svg", market.build(theme, live))
 
     # ── Recent activity list inside README.md (only with fresh data, never in --demo) ──
-    if events is not None:
+    if events is not None and not args.demo:
         readme = ROOT / "README.md"
-        write(readme, activity.splice(readme.read_text(), activity.render(events, login)))
+        write(readme, activity.splice(readme.read_text(), activity.render(events[:6], login)))
     return 0
 
 

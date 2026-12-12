@@ -9,7 +9,7 @@ place = "Kuala Lumpur, UTC+08:00"
 status = "Now building bursakit and Sisa"
 tagline = "Finance and computer science student. I build market data tools and demand forecasts."
 
-# ── Ticker tape: short headlines that scroll under the hero ──
+# ── Ticker tape: fallback headlines, shown when there is little recent activity ──
 [[headlines]]
 ticker = "BURSAKIT"
 text = "Bursa Malaysia prices, OPR and MYR rates, straight into pandas"

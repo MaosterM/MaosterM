@@ -7,12 +7,12 @@
   </picture>
 </p>
 
-<!-- ═══ TICKER TAPE: project headlines, edited in profile.toml ═══ -->
+<!-- ═══ TICKER TAPE: latest releases and merges, redrawn nightly (profile.toml headlines fill quiet weeks) ═══ -->
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/tape-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/tape-light.svg">
-    <img alt="Ticker tape of project headlines: bursakit, Sisa, the quant dashboard, CivicPulse, a JavaFX management system and a Kafka streaming project." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/tape-light.svg" width="100%">
+    <img alt="Ticker tape of my latest releases and merged pull requests." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/tape-light.svg" width="100%">
   </picture>
 </p>
 
