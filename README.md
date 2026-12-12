@@ -120,12 +120,12 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
 <!-- ACTIVITY:START -->
 | Date | Activity |
 | :-- | :-- |
+| 12 Dec | Merged [chore(claude): add Next.js MCP server and editing hooks](https://github.com/MaosterM/klypt/pull/2) in [klypt](https://github.com/MaosterM/klypt) |
 | 12 Dec | Opened [docs: Open in Colab badge](https://github.com/MaosterM/bursakit/pull/14) in [bursakit](https://github.com/MaosterM/bursakit) |
 | 12 Dec | Merged [feat: scaffold Next.js app with Tailwind](https://github.com/MaosterM/klypt/pull/1) in [klypt](https://github.com/MaosterM/klypt) |
 | 10 Dec | Pushed to [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (7 pushes) |
 | 10 Dec | Merged [feat: add structured logging and a central error handler](https://github.com/MaosterM/financial-datascience-dashboard/pull/15) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
 | 10 Dec | Merged [docs: add decision records and mark Phase 1 complete](https://github.com/MaosterM/financial-datascience-dashboard/pull/14) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
-| 10 Dec | Opened [fix: check stored overlap on head fetches for restated prices](https://github.com/MaosterM/bursakit/pull/13) in [bursakit](https://github.com/MaosterM/bursakit) |
 <!-- ACTIVITY:END -->
 
 <!-- ═══ CONTACT: uncomment and fill in when you want these links public ═══
