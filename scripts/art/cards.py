@@ -8,6 +8,12 @@ from .draw import panel, polyline, rosette, star
 
 W, H = 420, 180
 PAD = 22
+NARROW_BELOW = 240      # rendered px; two cards side by side on a phone are about 160px each
+
+
+def _fit(text, style, sizes, width):
+    """Largest size from `sizes` at which `text` fits in `width`, or None."""
+    return next((s for s in sizes if fonts.measure(text, style, s) <= width), None)
 
 
 def _sparkline(c, theme, weeks, x0, y0, w, h):
@@ -26,6 +32,7 @@ def _sparkline(c, theme, weeks, x0, y0, w, h):
 def build(theme, project, live=None) -> str:
     c = Canvas(W, H, title=f"{project['ticker']}: {project['name']}",
                desc=f"{project['summary']} Status: {project['status']}.")
+    c.narrow_below(NARROW_BELOW)
     c.add(panel(W, H, theme))
 
     # ── Certificate details: corner rosette and a gold edge, clipped to the card ──
@@ -35,6 +42,33 @@ def build(theme, project, live=None) -> str:
           + rosette(W - 18, 18, 92, theme.muted, theme.guilloche * 2.2)
           + f'<rect x="0" y="0" width="4" height="{H}" fill="{theme.gold}"/></g>')
 
+    with c.only("wide"):
+        _wide(c, theme, project, live)
+    with c.only("narrow"):
+        _narrow(c, theme, project, live)
+    return c.render()
+
+
+# ── Phone: ticker, stars and name at readable sizes, the commit line full width ──
+def _narrow(c, theme, project, live):
+    c.text(PAD, 64, project["ticker"], "display", _fit(project["ticker"], "display", (38, 34, 30), 300) or 28,
+           theme.ink)
+    if live and live.get("stars") is not None:
+        n = str(live["stars"])
+        c.text(W - PAD, 62, n, "label_b", 34, theme.ink, anchor="end", tnum=True)
+        c.add(star(W - PAD - fonts.measure(n, "label_b", 34) - 20, 50, 13, theme.gold))
+    size = _fit(project["name"], "label", (28, 26, 24), W - 2 * PAD)
+    if size:
+        c.text(PAD, 106, project["name"], "label", size, theme.muted)
+    if live and live.get("weeks"):
+        _sparkline(c, theme, live["weeks"], PAD, 126, W - 2 * PAD, 34)
+    else:
+        c.text(PAD, 158, project["foot"], "label", _fit(project["foot"], "label", (26, 22), W - 2 * PAD) or 20,
+               theme.muted)
+
+
+# ── Desktop: the full certificate ──
+def _wide(c, theme, project, live):
     # ── Row 1: ticker on the left, stars (if public) on the right ──
     c.text(PAD, 42, project["ticker"], "display", 20, theme.ink)
     if live and live.get("stars") is not None:
@@ -66,4 +100,3 @@ def build(theme, project, live=None) -> str:
     elif project.get("repo"):
         note = "Private repo" if live and live.get("private") else "Awaiting first refresh"
         c.text(W - PAD, 163, note, "label", 13, theme.muted, anchor="end")
-    return c.render()

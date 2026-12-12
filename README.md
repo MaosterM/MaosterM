@@ -3,7 +3,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-light.svg">
-    <img alt="A candlestick chart whose candles spell MING. Yi Ming, Kuala Lumpur. Finance and computer science student who builds tools where markets meet code." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-light.svg" width="100%">
+    <img alt="A candlestick chart whose candles spell MING. Yi Ming, Kuala Lumpur. Finance and computer science student who builds market data tools and demand forecasts." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
@@ -16,21 +16,6 @@
   </picture>
 </p>
 
-<!-- ═══ BADGES: followers and bursakit stars, in the jade/gold palette ═══ -->
-<p align="center">
-  <a href="https://github.com/MaosterM?tab=followers"><img alt="GitHub followers" src="https://img.shields.io/github/followers/MaosterM?style=for-the-badge&logo=github&label=Followers&labelColor=0F3430&color=D6A94A"></a>
-  <a href="https://github.com/MaosterM/bursakit"><img alt="bursakit stars" src="https://img.shields.io/github/stars/MaosterM/bursakit?style=for-the-badge&logo=python&logoColor=E4EFE8&label=bursakit&labelColor=0F3430&color=D6A94A"></a>
-</p>
-
-<!-- ═══ TYPING LINE: readme-typing-svg in Archivo, gold tuned per theme ═══ -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=Archivo&weight=600&size=20&duration=2800&pause=1200&color=D6A94A&center=true&vCenter=true&width=620&lines=Pulling+Bursa+Malaysia+data+into+pandas;Forecasting+demand+for+F%26B+kitchens;Rebuilding+a+quant+dashboard+on+MEAN;Streaming+IoT+data+through+Kafka+and+Flink">
-    <source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=Archivo&weight=600&size=20&duration=2800&pause=1200&color=9A6E14&center=true&vCenter=true&width=620&lines=Pulling+Bursa+Malaysia+data+into+pandas;Forecasting+demand+for+F%26B+kitchens;Rebuilding+a+quant+dashboard+on+MEAN;Streaming+IoT+data+through+Kafka+and+Flink">
-    <img alt="Pulling Bursa Malaysia data into pandas. Forecasting demand for F&B kitchens. Rebuilding a quant dashboard on MEAN. Streaming IoT data through Kafka and Flink." src="https://readme-typing-svg.demolab.com?font=Archivo&weight=600&size=20&duration=2800&pause=1200&color=9A6E14&center=true&vCenter=true&width=620&lines=Pulling+Bursa+Malaysia+data+into+pandas;Forecasting+demand+for+F%26B+kitchens;Rebuilding+a+quant+dashboard+on+MEAN;Streaming+IoT+data+through+Kafka+and+Flink">
-  </picture>
-</p>
-
 <!-- ═══ ABOUT ME: summary, then focus areas as a two-column table ═══ -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-about-dark.svg">
@@ -38,7 +23,7 @@
   <img alt="About me" src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-about-light.svg" width="100%">
 </picture>
 
-I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build data tools for markets and businesses: clean data pipelines, forecasting models and the dashboards that make them usable. I care about getting the numbers right and making them easy to read.
+I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build data tools for markets and businesses: data pipelines, forecasting models and the dashboards on top of them.
 
 <table>
   <tr>
@@ -58,12 +43,10 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
     </td>
     <td valign="top">
       <b>Web</b><br>
-      Websites for small businesses through Webolved, from landing pages to growth work.
+      Websites and landing pages for small businesses through Webolved, my freelance web business.
     </td>
   </tr>
 </table>
-
-**Currently** building bursakit and Sisa, and learning real-time streaming with Kafka and Flink SQL.
 
 <!-- ═══ HOLDINGS: one card per project; stars and commit lines refresh daily ═══ -->
 <picture>
@@ -97,7 +80,7 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
 
 **In the pipeline**
 
-- **LLM eval harness**: a tiny, scriptable harness for testing language model outputs.
+- **LLM eval harness**: a small set of scripts that test language model outputs.
 - **Streaming pipeline**: real-time IoT data through Kafka and Flink SQL, packaged in Docker.
 - **Webolved**: a redesign of the site for my freelance web business.
 
@@ -137,33 +120,16 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
 <!-- ACTIVITY:START -->
 | Date | Activity |
 | :-- | :-- |
-| 12 Dec | Opened [docs: Open in Colab badge](https://github.com/MaosterM/bursakit/pull/14) in [MaosterM/bursakit](https://github.com/MaosterM/bursakit) |
-| 12 Dec | Opened [feat: scaffold Next.js app with Tailwind](https://github.com/MaosterM/klypt/pull/1) in [MaosterM/klypt](https://github.com/MaosterM/klypt) |
-| 10 Dec | Pushed to [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (7 pushes) |
-| 10 Dec | Merged [feat: add structured logging and a central error handler](https://github.com/MaosterM/financial-datascience-dashboard/pull/15) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
-| 10 Dec | Merged [docs: add decision records and mark Phase 1 complete](https://github.com/MaosterM/financial-datascience-dashboard/pull/14) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
-| 10 Dec | Opened [fix: check stored overlap on head fetches for restated prices](https://github.com/MaosterM/bursakit/pull/13) in [MaosterM/bursakit](https://github.com/MaosterM/bursakit) |
+| 10 Dec | Merged [feat: add structured logging and a central error handler](https://github.com/MaosterM/financial-datascience-dashboard/pull/15) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
+| 10 Dec | Merged [docs: add decision records and mark Phase 1 complete](https://github.com/MaosterM/financial-datascience-dashboard/pull/14) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
+| 10 Dec | Opened [fix: check stored overlap on head fetches for restated prices](https://github.com/MaosterM/bursakit/pull/13) in [bursakit](https://github.com/MaosterM/bursakit) |
+| 9 Dec | Released [v0.1.2](https://github.com/MaosterM/bursakit/releases/tag/v0.1.2) of [bursakit](https://github.com/MaosterM/bursakit) |
+| 9 Dec | Merged [release: 0.1.2](https://github.com/MaosterM/bursakit/pull/12) in [bursakit](https://github.com/MaosterM/bursakit) |
+| 8 Dec | Pushed to [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (6 pushes) |
 <!-- ACTIVITY:END -->
 
-<!-- ═══ CLOSING BELL: contribution snake from .github/workflows/closing-bell.yml ═══ -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-bell-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-bell-light.svg">
-  <img alt="Closing bell: my contribution grid" src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/section-bell-light.svg" width="100%">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/output/snake-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/output/snake-light.svg">
-  <img alt="A snake eating my contribution grid." src="https://raw.githubusercontent.com/MaosterM/MaosterM/output/snake-light.svg" width="100%">
-</picture>
-
 <!-- ═══ CONTACT: uncomment and fill in when you want these links public ═══
-<p>
-  <a href="https://www.linkedin.com/in/YOUR-HANDLE"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-0F3430?style=for-the-badge&labelColor=0F3430"></a>
-  <a href="mailto:YOU@EXAMPLE.COM"><img alt="Email" src="https://img.shields.io/badge/Email-0F3430?style=for-the-badge&labelColor=0F3430"></a>
-  <a href="https://YOUR-PORTFOLIO-URL"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-D6A94A?style=for-the-badge&labelColor=D6A94A"></a>
-</p>
+**Contact** · [LinkedIn](https://www.linkedin.com/in/YOUR-HANDLE) · [Email](mailto:YOU@EXAMPLE.COM) · [Portfolio](https://YOUR-PORTFOLIO-URL)
 -->
 
 <!-- ═══ OPEN SOURCE: uncomment and list merged PRs once the first one lands ═══
@@ -172,7 +138,5 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
 - **[PyPortfolioOpt](https://github.com/PyPortfolio/PyPortfolioOpt)**: [#PR-NUMBER](https://github.com/PyPortfolio/PyPortfolioOpt/pull/PR-NUMBER) what the PR did, in one line
 -->
 
-<!-- ═══ FOOTER: capsule-render wave in jade, then the sign-off ═══ -->
-<img alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:24564E,100:0F3430&height=120&section=footer&text=Thanks%20for%20visiting&fontSize=24&fontColor=E4EFE8&fontAlignY=72" width="100%">
-
+<!-- ═══ FOOTER: where the art comes from ═══ -->
 <p align="center"><sub>The header, tape, cards and charts are drawn by <a href="scripts/build.py">scripts/build.py</a> from <a href="profile.toml">profile.toml</a>.</sub></p>

@@ -14,6 +14,7 @@ X0, X1 = 26.0, 768.0          # plot area
 Y0, Y1 = 108.0, 236.0         # weekly chart
 V0, V1 = 250.0, 280.0         # daily volume bars
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+NARROW_BELOW = 480            # rendered px; on a phone the panel is about 340px wide
 
 
 # ── Derived numbers: weeks, averages, streaks, momentum ──
@@ -58,12 +59,16 @@ def build(theme, data=None) -> str:
     c = Canvas(W, H, title="Market data: GitHub contributions, last 52 weeks",
                desc="Weekly contributions charted like a stock price, with daily volume, "
                     "streaks and languages.")
+    c.narrow_below(NARROW_BELOW)
     c.add(panel(W, H, theme))
-    c.text(26, 42, "Contributions", "heading", 18, theme.ink)
+    with c.only("wide"):
+        c.text(26, 42, "Contributions", "heading", 18, theme.ink)
+    with c.only("narrow"):
+        c.text(26, 54, "Contributions", "heading", 36, theme.ink)
 
     # ── Empty state: shown until the workflow has fetched real data once ──
     if not data:
-        c.text(26, 64, "Last 52 weeks", "label", 14, theme.muted)
+        c.text(26, 64, "Last 52 weeks", "label", 14, theme.muted, cls="wide")
         c.text(W / 2, H / 2 + 4, "This panel fills in after the Market data workflow runs.",
                "body", 15, theme.muted, anchor="middle")
         return c.render()
@@ -76,18 +81,16 @@ def build(theme, data=None) -> str:
     last4, prev4 = sum(weeks[-4:]), sum(weeks[-8:-4])
 
     # ── Header: title, freshness, big total, momentum ──
-    c.text(26, 64, f"Last 52 weeks, updated {_date_label(data['updated'])}", "label", 14, theme.muted)
     total_s = f"{total:,}"
-    c.text(W - 26, 46, total_s, "display", 30, theme.ink, anchor="end", tnum=True)
-    if prev4:
-        pct = round((last4 - prev4) / prev4 * 100)
-        up = pct >= 0
-        msg = f"{abs(pct)}% vs the 4 weeks before"
-        c.text(W - 26, 68, msg, "label", 14, (theme.up or theme.gold) if up else theme.red, anchor="end")
-        c.add(triangle(W - 26 - fonts.measure(msg, "label", 14) - 9, 63.5, 8,
-                       (theme.up or theme.gold) if up else theme.red, up=up))
+    pct = round((last4 - prev4) / prev4 * 100) if prev4 else None
+    with c.only("wide"):
+        c.text(26, 64, f"Last 52 weeks, updated {_date_label(data['updated'])}", "label", 14, theme.muted)
+        _quote(c, theme, total_s, pct, total_size=30, total_y=46, msg_size=14, msg_y=68)
+    with c.only("narrow"):
+        _quote(c, theme, total_s, pct, total_size=58, total_y=60, msg_size=26, msg_y=94)
 
     # ── Legend: says what each mark means ──
+    c.add('<g class="wide">')
     lx = 26
     for kind, label in (("line", "Weekly total"), ("avg", "4-week average"), ("bar", "Daily")):
         if kind == "bar":
@@ -100,6 +103,7 @@ def build(theme, data=None) -> str:
             sw = 18
         c.text(lx + sw + 7, 93.5, label, "label", 13, theme.muted)
         lx += sw + 7 + fonts.measure(label, "label", 13) + 22
+    c.add("</g>")
 
     # ── Scales and gridlines ──
     top = _nice_max(max(weeks + [1]))
@@ -109,7 +113,8 @@ def build(theme, data=None) -> str:
     for frac in (0, 0.5, 1):
         gy = Y1 - frac * (Y1 - Y0)
         c.add(f'<line x1="{X0}" x2="{X1}" y1="{fmt(gy)}" y2="{fmt(gy)}" stroke="{theme.grid}"/>')
-        c.text(X1 + 10, gy + 4.5, f"{round(top * frac):,}", "label", 12.5, theme.muted, tnum=True)
+        c.text(X1 + 10, gy + 4.5, f"{round(top * frac):,}", "label", 12.5, theme.muted, tnum=True,
+               cls="wide")
 
     # ── Weekly "price" line with a faint area, then the gold average ──
     line = theme.up or theme.ink                          # the "price" line uses the rising colour
@@ -137,7 +142,7 @@ def build(theme, data=None) -> str:
         c.add(f'<circle cx="{fmt(hx)}" cy="{fmt(hy)}" r="4.5" fill="none" stroke="{theme.gold}" '
               f'stroke-width="1.5"/>')
         label_y = hy - 10 if hy - 10 > Y0 + 2 else hy + 20   # drop below the peak if the legend is in the way
-        c.text(tx, label_y, label, "label", 12.5, theme.ink, anchor="middle")
+        c.text(tx, label_y, label, "label", 12.5, theme.ink, anchor="middle", cls="wide")
 
     # ── Daily volume bars and month ticks ──
     dmax = max([d["count"] for d in days] + [1])
@@ -153,7 +158,7 @@ def build(theme, data=None) -> str:
             month = MONTHS[int(d["date"][5:7]) - 1]
             c.add(f'<line x1="{fmt(x)}" x2="{fmt(x)}" y1="{fmt(V1 + 2)}" y2="{fmt(V1 + 6)}" '
                   f'stroke="{theme.muted}"/>')
-            c.text(x + 3, V1 + 18, month, "label", 12, theme.muted)
+            c.text(x + 3, V1 + 18, month, "label", 12, theme.muted, cls="wide")
     c.add(f'<g fill="{theme.muted}" opacity=".8">{"".join(bars)}</g>')
 
     # ── Quote strip: the headline numbers ──
@@ -167,16 +172,10 @@ def build(theme, data=None) -> str:
     ]
     qy = 316
     c.add(f'<line x1="18" x2="{W - 18}" y1="{qy}" y2="{qy}" stroke="{theme.grid}"/>')
-    cw = (W - 52) / len(cells)
-    for i, (label, value, unit) in enumerate(cells):
-        x = 26 + i * cw
-        if i:
-            c.add(f'<line x1="{fmt(x - 12)}" x2="{fmt(x - 12)}" y1="{qy + 12}" y2="{qy + 56}" '
-                  f'stroke="{theme.grid}"/>')
-        c.text(x, qy + 26, label, "label", 13, theme.muted)
-        c.text(x, qy + 52, value, "display", 20, theme.ink, tnum=True)
-        if unit:
-            c.text(x + fonts.measure(value, "display", 20) + 5, qy + 52, unit, "label", 13, theme.muted)
+    with c.only("wide"):
+        _strip(c, theme, cells, qy, label=(13, 26), value=(20, 52))
+    with c.only("narrow"):
+        _strip(c, theme, [cells[2], cells[3], cells[4]], qy, label=(22, 30), value=(34, 62))
 
     # ── Language allocation: stacked bar plus legend ──
     langs = data.get("languages") or []
@@ -188,17 +187,58 @@ def build(theme, data=None) -> str:
         if rest:
             top5 = top5 + [("Other", rest)]
         whole = sum(b for _, b in top5)
-        x, legend_x = 26.0, 26.0
+        x = 26.0
+        slices = []
         for i, (name, size) in enumerate(top5):
             w = size / whole * (W - 52)
             colour = theme.series[i] if name != "Other" else theme.series[-1]
             c.add(f'<rect x="{fmt(x)}" y="{ly}" width="{fmt(max(w - 2, 1))}" height="10" '
                   f'fill="{colour}" rx="1.5"/>')
             x += w
-            label = f"{name} {size / whole * 100:.0f}%"
-            c.add(f'<rect x="{fmt(legend_x)}" y="{ly + 26}" width="9" height="9" rx="1.5" fill="{colour}"/>')
-            c.text(legend_x + 15, ly + 35, label, "label", 13.5, theme.ink)
-            legend_x += 15 + fonts.measure(label, "label", 13.5) + 24
-        c.text(W - 26, ly + 35, "Languages by code size, public repos", "label", 13, theme.muted,
-               anchor="end")
+            slices.append((f"{name} {size / whole * 100:.0f}%", colour))
+        with c.only("wide"):
+            _legend(c, slices, ly + 35, 13.5, theme.ink)
+            c.text(W - 26, ly + 35, "Languages by code size, public repos", "label", 13, theme.muted,
+                   anchor="end")
+        with c.only("narrow"):
+            _legend(c, slices[:3], ly + 44, 24, theme.ink)
     return c.render()
+
+
+# ── Big total with its change against the 4 weeks before ──
+def _quote(c, theme, total_s, pct, total_size, total_y, msg_size, msg_y):
+    c.text(W - 26, total_y, total_s, "display", total_size, theme.ink, anchor="end", tnum=True)
+    if pct is None:
+        return
+    up = pct >= 0
+    colour = (theme.up or theme.gold) if up else theme.red
+    msg = f"{abs(pct)}% vs the 4 weeks before"
+    c.text(W - 26, msg_y, msg, "label", msg_size, colour, anchor="end")
+    c.add(triangle(W - 26 - fonts.measure(msg, "label", msg_size) - msg_size * 0.64,
+                   msg_y - msg_size * 0.32, msg_size * 0.57, colour, up=up))
+
+
+# ── Quote strip: equal cells, each a label over a figure and its unit ──
+def _strip(c, theme, cells, qy, label, value):
+    (l_size, l_dy), (v_size, v_dy) = label, value
+    cw = (W - 52) / len(cells)
+    for i, (name, figure, unit) in enumerate(cells):
+        x = 26 + i * cw
+        if i:
+            c.add(f'<line x1="{fmt(x - 12)}" x2="{fmt(x - 12)}" y1="{qy + 12}" y2="{qy + v_dy + 4}" '
+                  f'stroke="{theme.grid}"/>')
+        c.text(x, qy + l_dy, name, "label", l_size, theme.muted)
+        c.text(x, qy + v_dy, figure, "display", v_size, theme.ink, tnum=True)
+        if unit:
+            c.text(x + fonts.measure(figure, "display", v_size) + v_size * 0.25, qy + v_dy, unit,
+                   "label", l_size, theme.muted)
+
+
+# ── Language legend: a swatch and a label per slice, left to right ──
+def _legend(c, slices, baseline, size, ink):
+    x, box = 26.0, size * 0.66
+    for label, colour in slices:
+        c.add(f'<rect x="{fmt(x)}" y="{fmt(baseline - box)}" width="{fmt(box)}" height="{fmt(box)}" '
+              f'rx="1.5" fill="{colour}"/>')
+        c.text(x + box + size * 0.44, baseline, label, "label", size, ink)
+        x += box + size * 0.44 + fonts.measure(label, "label", size) + size * 1.8

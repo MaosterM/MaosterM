@@ -7,7 +7,7 @@ name = "Yi Ming"
 ticker_word = "MING"   # letters the hero candles spell (supported: M, I, N, G)
 place = "Kuala Lumpur, UTC+08:00"
 status = "Now building bursakit and Sisa"
-tagline = "Finance and computer science student. I build tools where markets meet code."
+tagline = "Finance and computer science student. I build market data tools and demand forecasts."
 
 # ── Ticker tape: short headlines that scroll under the hero ──
 [[headlines]]
@@ -36,7 +36,7 @@ text = "real-time IoT streaming with Kafka and Flink SQL, all in Docker"
 
 [[headlines]]
 ticker = "WEBOLVED"
-text = "websites for small businesses, from landing pages to growth"
+text = "websites and landing pages for small businesses"
 
 # ── Holdings: project cards (repo = "owner/name" adds live stars and commits) ──
 [[projects]]
@@ -99,11 +99,6 @@ note = "My public GitHub activity, charted like a stock and redrawn nightly"
 slug = "activity"
 title = "Recent activity"
 note = "Latest public work across my repos, refreshed nightly"
-
-[[sections]]
-slug = "bell"
-title = "Closing bell"
-note = "A year of contributions, one square at a time"
 
 # ── Instruments: the stack, grouped. Icon keys live in scripts/art/icons.json ──
 [[stack]]

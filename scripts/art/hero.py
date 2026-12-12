@@ -18,6 +18,7 @@ TOP = 82.0          # y of letter row 0
 CHART_X0 = 40.0     # first candle centre
 AXIS_X = 740.0      # right price axis
 VOL_BASE = 270.0    # volume bars grow up from here
+NARROW_BELOW = 480  # rendered px; on a phone the hero is about 340px wide
 
 # ── Letters as column runs: each tuple is (first_row, last_row) of one candle ──
 GLYPHS = {
@@ -94,10 +95,8 @@ def build(theme, person) -> str:
         ".cross{opacity:0;animation:sweep 1.9s cubic-bezier(.45,0,.2,1) 3.2s both}"
         "@keyframes sweep{0%{opacity:0;transform:translateX(0)}12%{opacity:1}"
         "85%{opacity:1}100%{opacity:0;transform:translateX(var(--dx))}}"
-        # live pulse: a soft ring that keeps breathing on the price tag and status dot
-        ".pulse{opacity:0;animation:pulse 2.6s ease-out 5s infinite both}"
-        "@keyframes pulse{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(3)}}"
     )
+    c.narrow_below(NARROW_BELOW)
 
     # ── Ground, banknote texture, gridlines ──
     c.add(panel(W, H, theme))
@@ -172,20 +171,32 @@ def build(theme, person) -> str:
           f'stroke="{theme.gold}" stroke-width="1" stroke-dasharray="2 3"/>'
           f'<rect x="{fmt(first["x"] - 3)}" y="{fmt(TOP - 17)}" width="6" height="6" '
           f'transform="rotate(45 {fmt(first["x"])} {fmt(TOP - 14)})" fill="{theme.gold}"/></g>')
-    c.add(f'<circle class="pulse" style="transform-origin:{fmt(AXIS_X + 2)}px {fmt(ty)}px" '
-          f'cx="{fmt(AXIS_X + 2)}" cy="{fmt(ty)}" r="4" fill="none" stroke="{theme.gold}" stroke-width="1.5"/>')
 
-    # ── Header: name and place on the left, what I'm building on the right ──
+    with c.only("wide"):
+        _wide_text(c, theme, person)
+    with c.only("narrow"):
+        _narrow_text(c, theme, person)
+    return c.render()
+
+
+# ── Desktop: name and place on the left, what I'm building on the right, tagline below ──
+def _wide_text(c, theme, person):
     c.text(32, 44, person["name"], "display", 22, theme.ink)
     name_w = fonts.measure(person["name"], "display", 22)
     c.text(32 + name_w + 14, 43, person["place"], "label", 14, theme.muted)
     c.text(W - 32, 43, person["status"], "label", 14, theme.ink, anchor="end")
     status_w = fonts.measure(person["status"], "label", 14)
-    dot_x = W - 32 - status_w - 11
-    c.add(f'<circle cx="{fmt(dot_x)}" cy="38.5" r="4" fill="{theme.gold}"/>')
-    c.add(f'<circle class="pulse" style="transform-origin:{fmt(dot_x)}px 38.5px" cx="{fmt(dot_x)}" '
-          f'cy="38.5" r="4" fill="none" stroke="{theme.gold}" stroke-width="1.2"/>')  # "live" ring
-
-    # ── Footer: one-line positioning statement ──
+    c.add(f'<circle cx="{fmt(W - 32 - status_w - 11)}" cy="38.5" r="4" fill="{theme.gold}"/>')
     c.text(32, 307, person["tagline"], "body", 15.5, theme.ink)
-    return c.render()
+
+
+# ── Phone: the hero renders at about 0.4x, so 14px text here would show at 5-6px ──
+# Free space: the band above the chart (y 0 to 64) and below the volume bars
+# (y 276 to 324). Anything 860 units wide is the full width of the phone.
+def _narrow_text(c, theme, person):
+    c.text(32, 58, person["name"], "display", 46, theme.ink)
+    room = W - 64 - 24                                    # margins, then the dot and its gap
+    size = next((s for s in (34, 30, 26) if fonts.measure(person["status"], "label", s) <= room), 26)
+    c.add(f'<circle cx="{fmt(32 + size * 0.3)}" cy="{fmt(310 - size * 0.34)}" r="{fmt(size * 0.28)}" '
+          f'fill="{theme.gold}"/>')
+    c.text(32 + size * 0.9, 310, person["status"], "label", size, theme.ink)

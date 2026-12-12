@@ -12,9 +12,11 @@ def _day(iso):
     return f"{d.day} {MONTHS[d.month - 1]}"
 
 
-def _line(e):
+def _line(e, login):
     e = {k: v.replace("|", "\\|") if isinstance(v, str) else v for k, v in e.items()}  # keep table cells intact
-    repo = f"[{e['repo']}](https://github.com/{e['repo']})"
+    owner, _, name = e["repo"].partition("/")
+    label = name if owner.lower() == login.lower() else e["repo"]   # own repos need no owner prefix
+    repo = f"[{label}](https://github.com/{e['repo']})"
     if e["kind"] == "push":
         n = e["count"]
         return f"Pushed to {repo}" + (f" ({n} pushes)" if n > 1 else "")
@@ -27,11 +29,11 @@ def _line(e):
     return f"Released [{e['title']}]({e['url']}) of {repo}"
 
 
-def render(items) -> str:
+def render(items, login: str) -> str:
     """Markdown table: date on the left, what happened on the right."""
     if not items:
         return "_No public activity in the last 90 days._"
-    rows = "\n".join(f"| {_day(e['date'])} | {_line(e)} |" for e in items)
+    rows = "\n".join(f"| {_day(e['date'])} | {_line(e, login)} |" for e in items)
     return "| Date | Activity |\n| :-- | :-- |\n" + rows
 
 

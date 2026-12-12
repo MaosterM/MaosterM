@@ -18,6 +18,12 @@ ITEMS_X = 176       # items column starts here
 ICON = 17           # rendered glyph size (Simple Icons are drawn on a 24 grid)
 NAME_SIZE = 14.5
 
+# ── Phone: the board renders at about 0.4x, so names give way to bigger glyphs ──
+NARROW_BELOW = 480  # rendered px
+N_LABEL = 25        # sector label size
+N_ICON = 32         # glyph size
+N_GAP = 26          # space between glyphs
+
 
 def build(theme, sectors) -> str:
     # ── Lay out first so the canvas height fits however many lines wrap ──
@@ -40,20 +46,32 @@ def build(theme, sectors) -> str:
     c = Canvas(W, h, title="Instruments",
                desc="; ".join(f"{s['sector']}: " + ", ".join(ICONS[k]["title"] for k in s["items"])
                               for s in sectors))
+    c.narrow_below(NARROW_BELOW)
     c.add(panel(W, h, theme))
 
-    # ── Draw each sector row: label, then glyph + name pairs ──
+    # ── Draw each sector row: label, then glyph + name pairs (phone: larger glyphs, no names) ──
+    narrow_x = LABEL_X + max(fonts.measure(s, "label", N_LABEL) for s, _ in rows) + 36
     y = 6
     for i, (sector, lines) in enumerate(rows):
         if i:
             c.add(f'<line x1="18" x2="{W - 18}" y1="{fmt(y)}" y2="{fmt(y)}" stroke="{theme.grid}"/>')
-        c.text(LABEL_X, y + 30, sector, "label", NAME_SIZE, theme.muted)
-        for j, line in enumerate(lines):
-            base = y + 30 + j * ROW_H
-            for x, key, name in line:
-                scale = ICON / 24
-                c.add(f'<path transform="translate({fmt(x)} {fmt(base - ICON + 2.5)}) scale({fmt(scale)})" '
-                      f'd="{ICONS[key]["path"]}" fill="{theme.ink}"/>')
-                c.text(x + ICON + 7, base, name, "label", NAME_SIZE, theme.ink)
+        with c.only("wide"):
+            c.text(LABEL_X, y + 30, sector, "label", NAME_SIZE, theme.muted)
+            for j, line in enumerate(lines):
+                base = y + 30 + j * ROW_H
+                for x, key, name in line:
+                    c.add(_glyph(key, x, base - ICON + 2.5, ICON, theme.ink))
+                    c.text(x + ICON + 7, base, name, "label", NAME_SIZE, theme.ink)
+        with c.only("narrow"):
+            mid = y + len(lines) * ROW_H / 2
+            c.text(LABEL_X, mid + N_LABEL * 0.36, sector, "label", N_LABEL, theme.muted)
+            for k, (_, key, _) in enumerate(item for line in lines for item in line):
+                c.add(_glyph(key, narrow_x + k * (N_ICON + N_GAP), mid - N_ICON / 2, N_ICON, theme.ink))
         y += len(lines) * ROW_H
     return c.render()
+
+
+def _glyph(key, x, y, size, fill):
+    """A Simple Icons path (drawn on a 24 grid) placed at x, y and scaled to `size`."""
+    return (f'<path transform="translate({fmt(x)} {fmt(y)}) scale({fmt(size / 24)})" '
+            f'd="{ICONS[key]["path"]}" fill="{fill}"/>')

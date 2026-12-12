@@ -10,7 +10,6 @@ The words come from `profile.toml`; the numbers come from GitHub's API.
 | `assets/card-*-*.svg` | Project cards with stars and 26-week commit lines | Daily |
 | `assets/stack-*.svg` | Stack board (Simple Icons glyphs, CC0) | When `profile.toml` changes |
 | `assets/market-*.svg` | 52-week contribution chart, streaks, languages | Daily |
-| `output` branch | Contribution snake (Platane/snk) | Daily |
 
 Each graphic comes in `-dark` and `-light` versions. The README picks one
 with `<picture>`, following your GitHub theme.
@@ -21,10 +20,9 @@ with `<picture>`, following your GitHub theme.
    README on your profile.
 2. Copy this whole folder into it, including the hidden `.github` folder, and
    push to `main`.
-3. Open the **Actions** tab. Both workflows start on that first push. If either
+3. Open the **Actions** tab. The workflow starts on that first push. If it
    asks you to enable workflows, enable them, then use **Run workflow**.
-4. Wait about a minute. The market panel and cards fill in, and the snake
-   appears on the `output` branch.
+4. Wait about a minute. The market panel and cards fill in.
 
 If a workflow fails at the push step, go to **Settings → Actions → General →
 Workflow permissions** and choose **Read and write permissions**.
@@ -60,4 +58,3 @@ python scripts/build.py --demo --out preview # sample numbers, for layout checks
   License (`scripts/fonts/OFL.txt`). Subsets are embedded in each SVG.
 - Stack glyphs: [Simple Icons](https://simpleicons.org), CC0. Brand marks
   belong to their owners.
-- Snake: [Platane/snk](https://github.com/Platane/snk).

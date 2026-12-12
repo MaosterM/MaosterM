@@ -97,7 +97,7 @@ def main() -> int:
     # ── Recent activity list inside README.md (only with fresh data, never in --demo) ──
     if events is not None:
         readme = ROOT / "README.md"
-        write(readme, activity.splice(readme.read_text(), activity.render(events)))
+        write(readme, activity.splice(readme.read_text(), activity.render(events, login)))
     return 0
 
 
