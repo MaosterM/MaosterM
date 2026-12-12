@@ -137,12 +137,12 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
 <!-- ACTIVITY:START -->
 | Date | Activity |
 | :-- | :-- |
+| 12 Dec | Opened [docs: Open in Colab badge](https://github.com/MaosterM/bursakit/pull/14) in [MaosterM/bursakit](https://github.com/MaosterM/bursakit) |
+| 12 Dec | Opened [feat: scaffold Next.js app with Tailwind](https://github.com/MaosterM/klypt/pull/1) in [MaosterM/klypt](https://github.com/MaosterM/klypt) |
+| 10 Dec | Pushed to [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (7 pushes) |
 | 10 Dec | Merged [feat: add structured logging and a central error handler](https://github.com/MaosterM/financial-datascience-dashboard/pull/15) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
 | 10 Dec | Merged [docs: add decision records and mark Phase 1 complete](https://github.com/MaosterM/financial-datascience-dashboard/pull/14) in [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
 | 10 Dec | Opened [fix: check stored overlap on head fetches for restated prices](https://github.com/MaosterM/bursakit/pull/13) in [MaosterM/bursakit](https://github.com/MaosterM/bursakit) |
-| 9 Dec | Released [v0.1.2](https://github.com/MaosterM/bursakit/releases/tag/v0.1.2) of [MaosterM/bursakit](https://github.com/MaosterM/bursakit) |
-| 9 Dec | Merged [release: 0.1.2](https://github.com/MaosterM/bursakit/pull/12) in [MaosterM/bursakit](https://github.com/MaosterM/bursakit) |
-| 8 Dec | Pushed to [MaosterM/financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (6 pushes) |
 <!-- ACTIVITY:END -->
 
 <!-- ═══ CLOSING BELL: contribution snake from .github/workflows/closing-bell.yml ═══ -->
