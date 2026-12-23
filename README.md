@@ -120,12 +120,12 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
 <!-- ACTIVITY:START -->
 | Date | Activity |
 | :-- | :-- |
+| 23 Dec | Opened [Set up static export and Cloudflare deploys](https://github.com/MaosterM/klypt/pull/4) in [klypt](https://github.com/MaosterM/klypt) |
 | 18 Dec | Opened [Add klypt website v1 design doc](https://github.com/MaosterM/klypt/pull/3) in [klypt](https://github.com/MaosterM/klypt) |
 | 12 Dec | Pushed to [klypt](https://github.com/MaosterM/klypt) |
 | 12 Dec | Merged [chore(claude): add Next.js MCP server and editing hooks](https://github.com/MaosterM/klypt/pull/2) in [klypt](https://github.com/MaosterM/klypt) |
 | 12 Dec | Opened [docs: Open in Colab badge](https://github.com/MaosterM/bursakit/pull/14) in [bursakit](https://github.com/MaosterM/bursakit) |
 | 12 Dec | Merged [feat: scaffold Next.js app with Tailwind](https://github.com/MaosterM/klypt/pull/1) in [klypt](https://github.com/MaosterM/klypt) |
-| 10 Dec | Pushed to [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (7 pushes) |
 <!-- ACTIVITY:END -->
 
 <!-- ═══ CONTACT: uncomment and fill in when you want these links public ═══
