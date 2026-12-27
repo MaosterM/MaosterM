@@ -120,12 +120,12 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
 <!-- ACTIVITY:START -->
 | Date | Activity |
 | :-- | :-- |
-| 26 Dec | Opened [feat: add security headers, CORS, an origin check and a rate limit](https://github.com/MaosterM/financial-datascience-dashboard/pull/16) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
-| 25 Dec | Pushed to [sisa](https://github.com/MaosterM/sisa) (2 pushes) |
-| 23 Dec | Opened [Set up static export and Cloudflare deploys](https://github.com/MaosterM/klypt/pull/4) in [klypt](https://github.com/MaosterM/klypt) |
-| 18 Dec | Opened [Add klypt website v1 design doc](https://github.com/MaosterM/klypt/pull/3) in [klypt](https://github.com/MaosterM/klypt) |
-| 12 Dec | Pushed to [klypt](https://github.com/MaosterM/klypt) |
-| 12 Dec | Merged [chore(claude): add Next.js MCP server and editing hooks](https://github.com/MaosterM/klypt/pull/2) in [klypt](https://github.com/MaosterM/klypt) |
+| 27 Dec | Released [v0.1.3](https://github.com/MaosterM/bursakit/releases/tag/v0.1.3) of [bursakit](https://github.com/MaosterM/bursakit) |
+| 27 Dec | Merged [release: 0.1.3](https://github.com/MaosterM/bursakit/pull/15) in [bursakit](https://github.com/MaosterM/bursakit) |
+| 27 Dec | Merged [chore: add the Angular client](https://github.com/MaosterM/financial-datascience-dashboard/pull/21) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
+| 27 Dec | Merged [feat: add two-factor login](https://github.com/MaosterM/financial-datascience-dashboard/pull/20) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
+| 27 Dec | Merged [feat: keep people logged in with refresh tokens](https://github.com/MaosterM/financial-datascience-dashboard/pull/19) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
+| 27 Dec | Merged [feat: add login, logout and roles](https://github.com/MaosterM/financial-datascience-dashboard/pull/18) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
 <!-- ACTIVITY:END -->
 
 <!-- ═══ CONTACT: uncomment and fill in when you want these links public ═══
