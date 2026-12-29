@@ -120,12 +120,12 @@ I'm Yi Ming, a finance and computer science student in Kuala Lumpur. I build dat
 <!-- ACTIVITY:START -->
 | Date | Activity |
 | :-- | :-- |
+| 27 Dec | Pushed to [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) (6 pushes) |
 | 27 Dec | Released [v0.1.3](https://github.com/MaosterM/bursakit/releases/tag/v0.1.3) of [bursakit](https://github.com/MaosterM/bursakit) |
 | 27 Dec | Merged [release: 0.1.3](https://github.com/MaosterM/bursakit/pull/15) in [bursakit](https://github.com/MaosterM/bursakit) |
 | 27 Dec | Merged [chore: add the Angular client](https://github.com/MaosterM/financial-datascience-dashboard/pull/21) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
 | 27 Dec | Merged [feat: add two-factor login](https://github.com/MaosterM/financial-datascience-dashboard/pull/20) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
 | 27 Dec | Merged [feat: keep people logged in with refresh tokens](https://github.com/MaosterM/financial-datascience-dashboard/pull/19) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
-| 27 Dec | Merged [feat: add login, logout and roles](https://github.com/MaosterM/financial-datascience-dashboard/pull/18) in [financial-datascience-dashboard](https://github.com/MaosterM/financial-datascience-dashboard) |
 <!-- ACTIVITY:END -->
 
 <!-- ═══ CONTACT: uncomment and fill in when you want these links public ═══
