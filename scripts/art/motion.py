@@ -1,39 +1,97 @@
 # ── Motion: one clock for the whole page ────────────────────────────────────
 # Browsers start every image's animation when the page loads, whether or not it
 # is on screen. So graphics that share a cycle stay in step without talking to
-# each other: each starts a beat after the one above it, and the movement runs
-# down the page. The replay is for everyone who scrolled past the first one.
+# each other, and a change in the hero can run down the page.
 #
 # The grammar is borrowed from game menus: hold a pose, cut hard to the next
 # one, land slightly past it, settle. Nothing drifts and nothing fades slowly.
+#
+# Cost matters here. A browser redraws an image on every frame while any
+# <animate> in it is active, even one that is only holding still. So animate()
+# writes one short <animate> per movement and nothing at all for the holds.
 
-CYCLE = 18.0        # seconds between replays; the hero moves for about 3.5 of them
-RESET = CYCLE - 0.35    # every chart drops flat here, ready to play again
+CYCLE = 18.0        # seconds between replays; the page moves for about 5 of them
+REPLAYS = 10        # after three minutes everything rests, so a forgotten tab costs nothing
 
 SNAP = ".16 .84 .3 1"       # leaves fast, lands soft
-HIT = ".5 0 .9 .5"          # winds up, arrives at speed (the overshoot frame follows it)
 SETTLE = ".3 0 .3 1"        # from the overshoot back to the pose
-CUT = "0 0 1 1"             # used between equal values: a hold
+LINEAR = "0 0 1 1"
+
+DROP = 0.6          # every chart falls flat here, from the finished pose the page loads with
 
 
-def animate(attribute: str, frames, cycle: float = CYCLE) -> str:
-    """One looping <animate>. `frames` is [(seconds, value, easing into this frame), ...]."""
-    if frames[0][0] > 0:
-        frames = [(0.0, frames[0][1], CUT)] + list(frames)
-    if frames[-1][0] < cycle:
-        frames = list(frames) + [(cycle, frames[-1][1], CUT)]
-    times = ";".join(_t(t / cycle) for t, _, _ in frames)
-    values = ";".join(str(v) for _, v, _ in frames)
-    splines = ";".join(ease for _, _, ease in frames[1:])
-    return (f'<animate attributeName="{attribute}" dur="{cycle:g}s" repeatCount="indefinite" '
-            f'calcMode="spline" keyTimes="{times}" keySplines="{splines}" values="{values}"/>')
+def animate(attribute: str, frames, kind: str = "") -> str:
+    """Move `attribute` through [(seconds, value, easing into this frame), ...] in every cycle.
+
+    The first value must be the one the element rests on. `kind` makes it an
+    <animateTransform> of that type ("translate").
+    """
+    tag = f'animateTransform type="{kind}"' if kind else "animate"
+    out = []
+    for run in _movements(frames):
+        start, length = run[0][0], run[-1][0] - run[0][0]
+        out.append(f'<{tag} attributeName="{attribute}" begin="{_begins(start)}" dur="{_n(length)}s" fill="freeze" '
+                   f'calcMode="spline" keyTimes="{";".join(_n((t - start) / length) for t, _, _ in run)}" '
+                   f'keySplines="{";".join(ease for _, _, ease in run[1:])}" '
+                   f'values="{";".join(str(v) for _, v, _ in run)}"/>')
+    return "".join(out)
 
 
-def step(attribute: str, keys, cycle: float = CYCLE) -> str:
-    """One looping <animate> that jumps between poses with nothing in between. `keys` is [(seconds, value), ...]."""
-    return (f'<animate attributeName="{attribute}" dur="{cycle:g}s" repeatCount="indefinite" calcMode="discrete" '
-            f'keyTimes="{";".join(_t(t / cycle) for t, _ in keys)}" values="{";".join(str(v) for _, v in keys)}"/>')
+def _movements(frames):
+    """Split frames wherever the value holds, and keep only the parts that move."""
+    run = [frames[0]]
+    for before, now in zip(frames, frames[1:]):
+        if now[1] == before[1]:
+            if len(run) > 1:
+                yield run
+            run = [now]
+        else:
+            run.append(now)
+    if len(run) > 1:
+        yield run
 
 
-def _t(v: float) -> str:
-    return f"{v:.5f}".rstrip("0").rstrip(".") or "0"
+def poses(attribute: str, keys) -> str:
+    """Hard cuts: hold each (start, end, value) in every cycle, and the resting value otherwise."""
+    return "".join(f'<set attributeName="{attribute}" to="{value}" begin="{_begins(start)}" dur="{_n(end - start)}s"/>'
+                   for start, end, value in keys)
+
+
+def flipbook(attribute: str, values, seconds: float) -> str:
+    """Turn through `values` like pages, resting on the first, until the page goes still.
+
+    A <set> wakes the browser only when a page turns; a looping <animate> would keep it busy on every frame.
+    """
+    book = len(values) * seconds
+    return "".join(_turns(attribute, value, k * seconds, seconds, book) for k, value in enumerate(values) if k)
+
+
+def page_of(k: int, pages: int, seconds: float) -> str:
+    """The same book, when every page is an element of its own: shows page `k` in its turn."""
+    if k == 0:                                             # the page it opens on, and ends on, steps aside for the rest
+        return _turns("visibility", "hidden", seconds, (pages - 1) * seconds, pages * seconds)
+    return _turns("visibility", "visible", k * seconds, seconds, pages * seconds)
+
+
+def _turns(attribute, value, start, length, every):
+    times = ";".join(f"{_n(start + k * every)}s" for k in range(int(CYCLE * REPLAYS / every)))
+    return f'<set attributeName="{attribute}" to="{value}" begin="{times}" dur="{_n(length)}s"/>'
+
+
+def _begins(start) -> str:
+    return ";".join(f"{_n(start + k * CYCLE)}s" for k in range(REPLAYS))
+
+
+def _n(v) -> str:
+    return f"{round(v, 4) + 0.0:g}"
+
+
+# ── Shock: sets off from the hero's slab when today lands, then runs down the page ──
+SHOCK_AT, SHOCK_FROM = 3.25, 250    # seconds, and px down the page
+SHOCK_SPEED = 620                   # px per second
+SHOCK_BAND = 150                    # px of field it lights up at once
+
+
+def hit(y) -> float:
+    """When the shock reaches a point `y` px down the page."""
+    return SHOCK_AT + max(0, y - SHOCK_FROM) / SHOCK_SPEED

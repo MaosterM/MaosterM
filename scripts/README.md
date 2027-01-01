@@ -9,6 +9,7 @@ height is how much happened in it:
 | A project name | a week | `assets/project-*-*.svg` |
 | CONTRIBUTIONS | a month | `assets/year-*.svg` |
 | Ticker tape | not a chart: latest releases and merges | `assets/tape-*.svg` |
+| Background | a column of characters is a day, denser when busy | behind all of them |
 
 `scripts/build.py` draws them all from `profile.toml` (the words) and GitHub's
 API (the numbers), then updates `README.md`. The Market data workflow runs it
@@ -18,7 +19,8 @@ every night and after each push that touches `profile.toml` or `scripts/`.
 
 - **The words, or a project:** edit `profile.toml` and push. Adding a
   `[[projects]]` block adds the row, its link and its alt text.
-- **Colours:** `scripts/art/theme.py`. There is one blue per colour scheme.
+- **Colours:** `scripts/art/theme.py`. There is one blue per colour scheme;
+  `haze` is how strong the background is.
 - **Timing:** `scripts/art/motion.py` for the shared clock, and the constants at
   the top of `scripts/art/hero.py` for the day change.
 
@@ -41,9 +43,16 @@ with read-only access as a repository secret named `PROFILE_TOKEN`.
 - **`canvas.py`** gives each SVG a fixed height, full width and no `viewBox`.
   Text is therefore the same size on a phone and a desktop, and a second layout
   takes over on narrow screens.
-- **Motion** is SVG's own `<animate>`, because GitHub allows no scripts. All
-  graphics share an 18 second cycle and start a beat apart, so each change runs
-  down the page. With "reduce motion" on, every graphic shows its final pose.
+- **`field.py`** draws the ASCII background. GitHub cannot layer images, so each
+  one draws its own window onto a single field, and stacked they join up.
+  `Canvas.clear` keeps the characters away from letters and text.
+- **Motion** is SVG's own `<animate>` and `<set>`, because GitHub allows no
+  scripts. All graphics share an 18 second cycle. When today lands in the big
+  word, a shock runs down the background and every chart changes as it is hit.
+  After ten cycles the page rests. With "reduce motion" on, it never moves.
+- **Cost** is easy to get wrong: Chrome redraws an image on every frame while an
+  `<animate>` in it is active, even one that is holding still. So `motion.py`
+  writes one short `<animate>` per movement, and nothing for the holds.
 - **Themes** use `<picture>` with a colour-scheme rule and nothing else. For
   visitors who picked a theme by hand, GitHub rewrites those rules, which would
   drop a width condition.

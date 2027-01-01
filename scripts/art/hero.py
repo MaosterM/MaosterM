@@ -15,9 +15,9 @@ H = 430
 STEPS = 6                       # day changes shown before the chart rests on today
 
 # ── Timeline in seconds: quick flips, a held breath, one hard cut ──
-START = 0.7                     # the word stands still first, so it can be read
+START = 1.0                     # the word has dropped flat and stands still, so it can be read
 FLIP = 0.2                      # each quick day
-CUT_AT = 2.8                    # yesterday is held until here, then today lands
+CUT_AT = 3.0                    # yesterday is held until here, then today lands
 CUT_TIME = 0.34                 # how long the blade takes to cross
 HIT_TIME = 0.14                 # a letter's jump to today's height
 LAND = 0.16                     # settling back from the overshoot
@@ -46,13 +46,13 @@ def _labels(day, stacked):
     return (f"{d:%a}", str(d.day)) if stacked else (f"{d:%a} {d.day}",)
 
 
-def build(theme, hero, days) -> str:
+def build(theme, hero, days, back=None) -> str:
     word = hero["word"].upper()
     n = len(word)
     shown = days[-(n + STEPS):]
     peak = max(1, *(d["count"] for d in shown))
     counts = ", ".join(str(d["count"]) for d in shown[-n:])
-    c = Canvas(H, f"{hero['line']} {hero['word'].lower()}. Contributions on each of the last {n} days: {counts}.")
+    c = Canvas(H, f"{hero['line']} {hero['word'].lower()}. Contributions on each of the last {n} days: {counts}.", back)
 
     for cls, lay in (("wide", WIDE), ("narrow", NARROW)):
         with c.only(cls):
@@ -117,10 +117,10 @@ def _sliver(c, theme, lay, top, floor, moving):
         if not moving:
             c.add(f'<path fill="{theme.deep}" d="{rest}"/>')
             return
-        poses = [pose(-20.0, 26.0, 10.0, -24.0), pose(20.0, -38.0, -18.0, 12.0), pose(-12.0, -14.0, -26.0, -10.0)]
+        cuts = [pose(-20.0, 26.0, 10.0, -24.0), pose(20.0, -38.0, -18.0, 12.0), pose(-12.0, -14.0, -26.0, -10.0)]
         times = [START + FLIP * k for k in range(STEPS)] + [CUT_AT, CUT_AT + CUT_TIME]
-        keys = [(0.0, rest)] + [(t, poses[k % 3]) for k, t in enumerate(times[:-1])] + [(times[-1], rest)]
-        c.add(f'<path fill="{theme.deep}" d="{rest}">{motion.step("d", keys)}</path>')
+        keys = [(t, until, cuts[k % 3]) for k, (t, until) in enumerate(zip(times, times[1:]))]
+        c.add(f'<path fill="{theme.deep}" d="{rest}">{motion.poses("d", keys)}</path>')
 
 
 # ── Letters: each takes over its right-hand neighbour's height at every day change ──
@@ -134,33 +134,31 @@ def _letters(c, word, shown, heights, height, lay, moving):
 
     for i in range(n):
         if not moving:
+            c.clear(i * col, lay.base - heights[i], col, heights[i], pad=7)
             c.add(f'<path d="{d(i, heights[i])}"/>')
             continue
         lag = (n - 1 - i) * 0.014                         # new days arrive from the right
         cut = _blade_over((i + 0.5) / n)                  # today appears in the blade's wake
-        flat = d(i, lay.low)
+        flat, pose = d(i, lay.low), d(i, heights[i])
         past = [height(shown[i + s]["count"]) for s in range(STEPS)]
         over = heights[i] + (9 if heights[i] >= past[-1] else -6)    # land slightly past the pose
-        frames = [(0.0, flat, motion.CUT), (START + lag, flat, motion.CUT)]
+        frames = [(motion.DROP, pose, ""), (motion.DROP + 0.22, flat, motion.SNAP), (START + lag, flat, "")]
         frames += [(START + lag + FLIP * (s + 1), d(i, h, 0), motion.SNAP) for s, h in enumerate(past)]
         frames += [
-            (cut, d(i, past[-1], 0), motion.CUT),
+            (cut, d(i, past[-1], 0), ""),
             (cut + HIT_TIME, d(i, max(over, lay.low), 0), motion.SNAP),
-            (cut + HIT_TIME + LAND, d(i, heights[i]), motion.SETTLE),
-            (motion.RESET, d(i, heights[i]), motion.CUT),
-            (motion.CYCLE, flat, motion.SNAP),
+            (cut + HIT_TIME + LAND, pose, motion.SETTLE),
         ]
-        c.add(f'<path d="{flat}">{motion.animate("d", frames)}</path>')
+        c.add(f'<path d="{pose}">{motion.animate("d", frames)}</path>')
 
 
 # ── The count on each letter, shown only once the chart has landed ──
 def _figures(c, today, heights, top, lay, fill, moving):
     n = len(today)
-    with c.group(f'fill="{fill}"' + (' opacity="0"' if moving else "")):
+    with c.group(f'fill="{fill}"'):
         if moving:
-            c.add(motion.animate("opacity", [(0.0, 0, motion.CUT), (DONE, 0, motion.CUT),
-                                             (DONE + 0.15, 1, motion.SNAP), (motion.RESET - 0.2, 1, motion.CUT),
-                                             (motion.RESET, 0, motion.CUT)]))
+            c.add(motion.animate("opacity", [(motion.DROP - 0.1, 1, ""), (motion.DROP, 0, motion.LINEAR),
+                                             (DONE, 0, ""), (DONE + 0.15, 1, motion.SNAP)]))
         for i, (day, h) in enumerate(zip(today, heights)):
             y = lay.base - h - 9
             if y - lay.figure < top < y + 4:             # never let the slab's edge run through a figure
@@ -185,16 +183,15 @@ def _dates(c, theme, shown, n, lay, cls, state, moving):
             if moving:
                 def at(steps_left):
                     return f"{fmt(steps_left * col)}%"
-                frames = [(0.0, at(STEPS), motion.CUT), (START + FLIP, at(STEPS), motion.CUT)]
+                frames = [(motion.DROP, at(0), ""), (motion.DROP + 0.3, at(STEPS), motion.SNAP), (START + FLIP, at(STEPS), "")]
                 frames += [(START + FLIP * (s + 1), at(STEPS - s), motion.SNAP) for s in range(1, STEPS)]
-                frames += [(CUT_AT, at(1), motion.CUT), (CUT_AT + CUT_TIME, at(0), motion.SNAP),
-                           (motion.RESET, at(0), motion.CUT), (motion.CYCLE, at(STEPS), motion.SNAP)]
+                frames += [(CUT_AT, at(1), ""), (CUT_AT + CUT_TIME, at(0), motion.SNAP)]
                 c.add(motion.animate("x", frames))
             for j, day in enumerate(shown if moving else shown[-n:]):
                 column = j - first if moving else j
                 x = f"{fmt((column + 0.5) * col)}%"
                 for k, part in enumerate(_labels(day, stacked)):
-                    c.text(x, y + k * 18, part, "strong" if clip else "label", 15, anchor="middle")
+                    c.text(x, y + k * 18, part, "strong" if clip else "label", 15, anchor="middle", clear=False)
 
 
 # ── The cut: three leaning slivers of bare page that slice yesterday off the slab ──
@@ -215,6 +212,5 @@ def _cut(c, theme, lay):
         for width, late in ((BLADE_WIDTH, 0.0), (0.02, 0.05), (0.006, 0.08)):
             start = CUT_AT + late
             with c.group(f'x="{away}" overflow="visible" width="{fmt(u)}" height="{tall}"', tag="svg"):
-                c.add(motion.animate("x", [(0.0, away, motion.CUT), (start, away, motion.CUT),
-                                           (start + CUT_TIME, gone, motion.CUT), (motion.CYCLE, gone, motion.CUT)]))
+                c.add(motion.animate("x", [(start, away, ""), (start + CUT_TIME, gone, motion.LINEAR)]))
                 c.add(f'<path d="M{fmt(u * BLADE_LEAN)} 0h{fmt(u * width)}L{fmt(u * width)} {tall}H0Z"/>')

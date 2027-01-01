@@ -6,13 +6,12 @@ import datetime as dt
 from dataclasses import dataclass
 from math import sqrt
 
-from . import hero, motion
+from . import motion
 from .canvas import Canvas, fmt
 from .letters import letter
 
 H = 372
 WORD = "CONTRIBUTIONS"
-START = hero.DONE + 0.6     # the last thing on the page to land
 
 
 @dataclass(frozen=True)
@@ -45,16 +44,17 @@ def months(days, n=len(WORD)):
     return [(f"{k:%b}", totals.get(f"{k:%Y-%m}", 0)) for k in reversed(keys)]
 
 
-def build(theme, live) -> str:
+def build(theme, live, y=0, back=None) -> str:
     data = months(live["days"])
     total = sum(d["count"] for d in live["days"])
     langs = [name for name, _ in live["languages"][:3]]
-    c = Canvas(H, f"{total:,} contributions in the last twelve months" + (f", mostly {_list(langs)}." if langs else "."))
+    c = Canvas(H, f"{total:,} contributions in the last twelve months" + (f", mostly {_list(langs)}." if langs else "."), back)
     for cls, lay in (("wide", WIDE), ("narrow", NARROW)):
         with c.only(cls), c.group(f'transform="skewY(-{fmt(lay.skew)})"'):
             c.text(4, lay.total_y, f"{total:,}", "head", lay.total_size, theme.ink)
-            _word(c, theme, data, lay)
-            _axis(c, theme, data, lay, cls)
+            start = motion.hit(y + lay.base - lay.high)
+            _word(c, theme, data, lay, start)
+            _axis(c, theme, data, lay, cls, start)
             if langs and cls == "wide":
                 c.text("99.5%", lay.base + 54, f"Mostly {_list(langs)}.", "label", 15, theme.dim, anchor="end")
     return c.render()
@@ -65,7 +65,7 @@ def _list(names):
 
 
 # ── Letters rise month by month, oldest first, so the year is drawn in the order it happened ──
-def _word(c, theme, data, lay):
+def _word(c, theme, data, lay, start):
     n = len(WORD)
     col = lay.units / n
     peak = max(1, *(v for _, v in data))
@@ -79,18 +79,19 @@ def _word(c, theme, data, lay):
             count = data[i][1]
             pose, flat = d(i, count), d(i, 0)
             c.add(f'<path class="rest" d="{pose}"/>')
-            at = START + i * 0.05
-            frames = [(0.0, flat, motion.CUT), (at, flat, motion.CUT), (at + 0.2, d(i, count, 8, 0), motion.SNAP),
-                      (at + 0.36, pose, motion.SETTLE), (motion.RESET, pose, motion.CUT),
-                      (motion.CYCLE, flat, motion.SNAP)]
+            at = start + i * 0.05
+            tall = lay.low + (lay.high - lay.low) * sqrt(count / peak)
+            c.clear(i * col, lay.base - tall, col, tall, pad=6)
+            frames = [(motion.DROP, pose, ""), (motion.DROP + 0.25, flat, motion.SNAP), (at, flat, ""),
+                      (at + 0.2, d(i, count, 8, 0), motion.SNAP), (at + 0.36, pose, motion.SETTLE)]
             c.add(f'<path class="move" d="{pose}">{motion.animate("d", frames) if count else ""}</path>')
 
 
-def _axis(c, theme, data, lay, cls):
+def _axis(c, theme, data, lay, cls, start):
     n = len(WORD)
     peak = max(1, *(v for _, v in data))
     c.add(f'<rect y="{fmt(lay.base + 7)}" width="100%" height="2" fill="{theme.blue}"/>')
-    shown = START + n * 0.05 + 0.3
+    shown = start + n * 0.05 + 0.3
     crowded = cls == "narrow" and peak >= 1000               # four figures don't fit side by side on a phone
     for i, (label, count) in enumerate(data):
         x = f"{(i + 0.5) / n * 100:.2f}%"
@@ -101,9 +102,8 @@ def _axis(c, theme, data, lay, cls):
         if count and (not crowded or now or count == peak):
             y = lay.base - lay.low - (lay.high - lay.low) * sqrt(count / peak) - 8
             for state in ("move", "rest"):
-                with c.group(f'class="{state}"' + (' opacity="0"' if state == "move" else "")):
+                with c.group(f'class="{state}"'):
                     if state == "move":
-                        c.add(motion.animate("opacity", [(0.0, 0, motion.CUT), (shown, 0, motion.CUT),
-                                                         (shown + 0.15, 1, motion.SNAP),
-                                                         (motion.RESET - 0.2, 1, motion.CUT), (motion.RESET, 0, motion.CUT)]))
+                        c.add(motion.animate("opacity", [(motion.DROP - 0.1, 1, ""), (motion.DROP, 0, motion.LINEAR),
+                                                         (shown, 0, ""), (shown + 0.15, 1, motion.SNAP)]))
                     c.text(x, y, f"{count:,}", "strong", lay.figure, theme.ink, anchor="middle")

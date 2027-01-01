@@ -13,6 +13,8 @@ class Theme:
     dim: str       # secondary text on the page
     blue: str      # the ink: slabs, and letters that stand on the page
     deep: str      # the same blue, sunk into the page: the sliver behind a slab
+    haze: str      # the ASCII field; brighter than deep because its strokes are thin
+    flare: str     # the field where the shock passes
     paper: str     # letters and text on a slab
     soft: str      # secondary text on a slab
 
@@ -24,6 +26,8 @@ DARK = Theme(
     dim="#93A1D6",
     blue="#2B4CFF",
     deep="#17257A",
+    haze="#2035AC",
+    flare="#8FA3FF",
     paper="#FFFFFF",
     soft="#DEE5FF",
 )
@@ -35,6 +39,8 @@ LIGHT = Theme(
     dim="#4C5A94",
     blue="#1F3FF0",
     deep="#C5D0FF",
+    haze="#AEBDFF",
+    flare="#1F3FF0",
     paper="#FFFFFF",
     soft="#DCE3FF",
 )

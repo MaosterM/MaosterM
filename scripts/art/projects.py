@@ -7,7 +7,7 @@
 from dataclasses import dataclass
 from math import sqrt
 
-from . import fonts, hero, motion
+from . import fonts, motion
 from .canvas import Canvas, fmt
 from .letters import letter
 
@@ -40,21 +40,20 @@ SELECTED_LABEL = "Busiest this month"      # says why one row is highlighted; ke
 def selected(projects, repos):
     """The slug of the row that gets the slab (None when there is no data to choose by)."""
     weeks = {p["slug"]: (repos.get(p["repo"]) or {}).get("weeks") or [] for p in projects}
-    # TODO(human): optional. The rule below picks the most commits in the last four weeks.
-    # Swap in your own if another one makes a better menu cursor, and update SELECTED_LABEL.
+    # The most commits in the last four weeks. Change the rule and SELECTED_LABEL together.
     recent = {slug: sum(w[-4:]) for slug, w in weeks.items()}
     return max(recent, key=recent.get) if any(recent.values()) else None
 
 
-def build(theme, project, live=None, is_selected=False, order=0) -> str:
+def build(theme, project, live, is_selected, y=0, back=None) -> str:
     name = project["ticker"].upper()
     weeks = (live or {}).get("weeks") or []
-    c = Canvas(H, f"{project['ticker']}: {project['summary']}", narrow_below=int(WIDE.text_x + WIDE.measure) + 4)
+    c = Canvas(H, f"{project['ticker']}: {project['summary']}", back, narrow_below=int(WIDE.text_x + WIDE.measure) + 4)
     for cls, lay in (("wide", WIDE), ("narrow", NARROW)):
         with c.only(cls), c.group(f'transform="skewY(-{fmt(SKEW)})"'):
             if is_selected:
                 _slab(c, theme, lay)
-            _name(c, theme, name, weeks, lay, is_selected, order)
+            _name(c, theme, name, weeks, lay, is_selected, y)
             _words(c, theme, project, live or {}, len(name), lay, cls, is_selected)
     return c.render()
 
@@ -69,15 +68,13 @@ def _slab(c, theme, lay):
     blue = [pose(0, 0, 0, 0), pose(3, -3, -4, 1), pose(-2, 4, 2, -4)]
     deep = [pose(8, -9, -12, 9), pose(-6, 7, 9, -8), pose(6, -5, 8, 6)]
     with c.fluid(u):
-        for fill, poses, beat in ((theme.deep, deep, 0.9), (theme.blue, blue, 1.2)):
-            for state in ("move", "rest"):
-                keys = [(beat * k / 3, d) for k, d in enumerate(poses)]
-                c.add(f'<path class="{state}" fill="{fill}" d="{poses[0]}"'
-                      + (f'>{motion.step("d", keys, beat)}</path>' if state == "move" else "/>"))
+        for fill, shapes, seconds in ((theme.deep, deep, 0.4), (theme.blue, blue, 0.5)):
+            c.add(f'<path class="rest" fill="{fill}" d="{shapes[0]}"/>'
+                  f'<path class="move" fill="{fill}" d="{shapes[0]}">{motion.flipbook("d", shapes, seconds)}</path>')
 
 
-# ── Name: last week's shape first, then the change to this week, just after the hero's ──
-def _name(c, theme, name, weeks, lay, is_selected, order):
+# ── Name: last week's shape first, then this week's, when the shock from the hero arrives ──
+def _name(c, theme, name, weeks, lay, is_selected, y):
     n = len(name)
     shown = ([0] * (n + 1) + weeks)[-(n + 1):] if weeks else [0] * (n + 1)
     peak = max(1, *shown)
@@ -90,12 +87,13 @@ def _name(c, theme, name, weeks, lay, is_selected, order):
 
     with c.group(f'fill="{theme.paper if is_selected else theme.blue}"'):
         for i in range(n):
-            now, before, flat = d(i, shown[i + 1]), d(i, shown[i], 0), d(i, 0, 0)
+            now, before = d(i, shown[i + 1]), d(i, shown[i])
             c.add(f'<path class="rest" d="{now}"/>')
-            at = hero.DONE + 0.12 * (order + 1) + (n - 1 - i) * 0.02
-            frames = [(0.0, flat, motion.CUT), (hero.START + 0.1 * order, flat, motion.CUT),
-                      (hero.START + 0.1 * order + 0.25, before, motion.SNAP), (at, before, motion.CUT),
-                      (at + 0.22, now, motion.SNAP), (motion.RESET, now, motion.CUT), (motion.CYCLE, flat, motion.SNAP)]
+            tall = lay.low + (lay.high - lay.low) * sqrt(shown[i + 1] / peak)
+            c.clear(LEFT + i * pitch, lay.base - tall, pitch, tall, pad=7)
+            at = motion.hit(y + lay.base - lay.high) + i * 0.02
+            frames = [(motion.DROP, now, ""), (motion.DROP + 0.25, before, motion.SNAP), (at, before, ""),
+                      (at + 0.22, now, motion.SNAP)]
             c.add(f'<path class="move" d="{now}">{motion.animate("d", frames)}</path>')
 
 

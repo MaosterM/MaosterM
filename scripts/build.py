@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from art import activity, hero, projects, readme, tape, year                # noqa: E402
+from art import activity, field, hero, projects, readme, tape, year         # noqa: E402
 from art.github import fetch_activity, fetch_profile, fetch_repo            # noqa: E402
 from art.theme import THEMES                                                # noqa: E402
 
@@ -74,22 +74,25 @@ def main() -> int:
     # ── Every graphic on the page, top to bottom: (file name, height, link, how to draw it) ──
     headlines = activity.news(events, profile["projects"], profile["headlines"])
     busiest = projects.selected(profile["projects"], repos)
-    page = [("hero", hero.H, None, lambda t: hero.build(t, profile["hero"], live["days"])),
-            ("tape", tape.H, None, lambda t: tape.build(t, headlines))]
-    for k, p in enumerate(profile["projects"]):
-        page.append((f"project-{p['slug']}", projects.H, f"https://github.com/{p['repo']}",
-                     lambda t, k=k, p=p: projects.build(t, p, repos[p["repo"]], p["slug"] == busiest, k)))
-    page.append(("year", year.H, None, lambda t: year.build(t, live)))
+    # Each drawing gets its distance from the top of the page, and the background to paint behind it.
+    page = [("hero", hero.H, None, lambda t, y, back: hero.build(t, profile["hero"], live["days"], back)),
+            ("tape", tape.H, None, lambda t, y, back: tape.build(t, headlines, y, back))]
+    for p in profile["projects"]:
+        page.append((f"project-{p['slug']}", projects.H, f"https://github.com/{p['repo']}", lambda t, y, back, p=p:
+                     projects.build(t, p, repos[p["repo"]], p["slug"] == busiest, y, back)))
+    page.append(("year", year.H, None, lambda t, y, back: year.build(t, live, y, back)))
+    page_height = sum(height for _, height, _, _ in page)
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     base = f"https://raw.githubusercontent.com/{profile['login']}/{profile['login']}/main/assets"
-    images = []
+    images, y = [], 0
     for name, height, href, draw in page:
         for theme in THEMES:
-            svg = draw(theme)
+            svg = draw(theme, y, lambda c: field.draw(c, theme, live["days"], y, page_height))
             write(out / f"{name}-{theme.name}.svg", svg)
         images.append(readme.picture(base, name, svg, height, href))
+        y += height
 
     if not args.demo:
         path = ROOT / "README.md"
