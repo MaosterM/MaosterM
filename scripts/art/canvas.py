@@ -1,4 +1,7 @@
-# ── Canvas: a small SVG builder that tracks which glyphs each font needs ────
+# ── Canvas: a small SVG builder for images that fill GitHub's column ────────
+# The root has a fixed height, a width of 100% and no viewBox, so nothing is
+# ever scaled: 15px text is 15px on a phone and on a desktop. Horizontal
+# positions are percentages, and a "wide" and a "narrow" layer share the file.
 
 from collections import defaultdict
 from contextlib import contextmanager
@@ -6,84 +9,66 @@ from xml.sax.saxutils import escape
 
 from . import fonts
 
-# Motion is opt-out: anyone with "reduce motion" set sees the finished frame.
-REDUCED_MOTION = (
-    "@media (prefers-reduced-motion: reduce){*{animation:none!important;}}"
-)
+# An animated part is drawn twice: class "move", and class "rest" holding the
+# finished pose. CSS cannot stop SVG's own <animate>, so this swap is what
+# honours "reduce motion". (DevTools' emulation of that setting does not reach
+# images; test it with the real system setting.)
+STILL = "@media (prefers-reduced-motion:reduce){.move{display:none}.rest{display:inline}*{animation:none!important}}"
 
 
-def fmt(v: float) -> str:
-    """Trim floats so the SVG stays small (12.50 -> 12.5, 3.0 -> 3)."""
+def fmt(v) -> str:
+    """Trim numbers so the SVG stays small (12.50 -> 12.5, 3.0 -> 3); strings pass through."""
     return f"{v:.2f}".rstrip("0").rstrip(".") if isinstance(v, float) else str(v)
 
 
 class Canvas:
-    def __init__(self, width: int, height: int, title: str, desc: str = ""):
-        self.w, self.h = width, height
-        self.title, self.desc = title, desc
+    def __init__(self, height: int, title: str, narrow_below: int = 560):
+        """`narrow_below` is the width in px under which the "narrow" layer takes over.
+
+        GitHub's README column is about 310 on phones, 380 to 650 on tablets and 830 on desktops.
+        """
+        self.h, self.title, self.narrow_below = height, title, narrow_below
         self.parts: list[str] = []
         self.css: list[str] = []
-        self.chars: dict[str, set[str]] = defaultdict(set)  # style -> glyphs used
-        self.breakpoint: int | None = None                   # rendered px where "narrow" takes over
+        self.chars: dict[str, set[str]] = defaultdict(set)   # font style -> glyphs used
 
-    # ── raw markup ──
     def add(self, markup: str) -> None:
         self.parts.append(markup)
-
-    # ── Two layouts in one file ──
-    # An SVG shown through <img> runs its media queries against its own rendered
-    # width. GitHub shrinks every graphic to the phone's column, so below the
-    # breakpoint the "wide" parts hide and larger "narrow" parts take their place.
-    def narrow_below(self, px: int) -> None:
-        self.breakpoint = px
-
-    @contextmanager
-    def only(self, layout: str):
-        """Everything drawn inside shows in one layout: "wide" or "narrow"."""
-        start = len(self.parts)
-        yield
-        inner = "".join(self.parts[start:])
-        del self.parts[start:]
-        self.parts.append(f'<g class="{layout}">{inner}</g>')
 
     def style(self, css: str) -> None:
         self.css.append(css)
 
-    # ── text element; registers glyphs so the font subset includes them ──
-    def text(self, x, y, s, style="body", size=13, fill="#000", anchor="start",
-             tracking=None, tnum=False, opacity=None, cls=None, wrap=True) -> str:
-        self.chars[style].update(s)
-        attrs = [
-            f'x="{fmt(x)}"', f'y="{fmt(y)}"',
-            f'font-family="{fonts.family(style)}, {fonts.FALLBACK}"',
-            f'font-size="{fmt(size)}"', f'fill="{fill}"',
-        ]
-        if anchor != "start":
-            attrs.append(f'text-anchor="{anchor}"')
-        if tracking:
-            attrs.append(f'letter-spacing="{fmt(tracking)}"')
-        if tnum:
-            attrs.append('style="font-feature-settings:\'tnum\' 1"')  # tabular figures for numbers
-        if opacity is not None:
-            attrs.append(f'opacity="{fmt(opacity)}"')
-        if cls:
-            attrs.append(f'class="{cls}"')
-        el = f"<text {' '.join(attrs)}>{escape(s)}</text>"
-        if wrap:
-            self.add(el)
-        return el
+    # ── Groups ──
+    @contextmanager
+    def group(self, attrs: str, tag: str = "g"):
+        start = len(self.parts)
+        yield
+        inner = "".join(self.parts[start:])
+        del self.parts[start:]
+        self.parts.append(f"<{tag} {attrs}>{inner}</{tag}>")
 
-    # ── final document: title/desc for screen readers, fonts, CSS, content ──
+    def only(self, cls: str):
+        """Everything drawn inside shows in one case: "wide", "narrow", "move" or "rest"."""
+        return self.group(f'class="{cls}"')
+
+    def fluid(self, units: float, extra: str = ""):
+        """A strip whose x runs 0..units across the full width; y stays in real pixels."""
+        return self.group(f'width="100%" height="{self.h}" viewBox="0 0 {fmt(units)} {self.h}" '
+                          f'preserveAspectRatio="none" overflow="visible" {extra}', tag="svg")
+
+    # ── Text; registers its glyphs so the embedded font holds only what is used ──
+    def text(self, x, y, s, style="body", size=15, fill="", anchor="start", extra="") -> None:
+        self.chars[style].update(s)
+        self.add(f'<text x="{fmt(x)}" y="{fmt(y)}" class="{fonts.css_class(style)}" font-size="{fmt(size)}"'
+                 + (f' fill="{fill}"' if fill else "")
+                 + (f' text-anchor="{anchor}"' if anchor != "start" else "")
+                 + (f" {extra}" if extra else "") + f">{escape(s)}</text>")
+
     def render(self) -> str:
-        faces = "".join(fonts.font_face(st, ch) for st, ch in sorted(self.chars.items()))
-        css = faces + "".join(self.css) + REDUCED_MOTION
-        if self.breakpoint:
-            css += (".narrow{display:none}"
-                    f"@media (max-width:{self.breakpoint}px){{.wide{{display:none}}.narrow{{display:inline}}}}")
-        head = (
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
-            f'viewBox="0 0 {self.w} {self.h}" role="img" aria-labelledby="t d">'
-            f'<title id="t">{escape(self.title)}</title><desc id="d">{escape(self.desc)}</desc>'
-            f"<style>{css}</style>"
-        )
-        return head + "".join(self.parts) + "</svg>\n"
+        faces = "".join(fonts.font_face(st, frozenset(ch)) for st, ch in sorted(self.chars.items()))
+        layers = (".rest,.narrow{display:none}"
+                  f"@media (max-width:{self.narrow_below - 1}px){{.wide{{display:none}}.narrow{{display:inline}}}}")
+        css = faces + layers + STILL + "".join(self.css)
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="{self.h}" role="img">'
+                f"<title>{escape(self.title)}</title><style>{css}</style>"
+                + "".join(self.parts) + "</svg>\n")

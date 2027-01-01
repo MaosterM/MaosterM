@@ -1,6 +1,6 @@
-# ── Market data: redraw the live SVGs from GitHub's API once a day ──────────
+# ── Market data: redraw the page from GitHub's API once a day ──────────────
 # Also runs when profile.toml or the art scripts change, so copy edits show
-# up a minute after you push. Commits only when an SVG actually changed.
+# up a minute after you push. Commits only when something actually changed.
 
 name: Market data
 
@@ -48,7 +48,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets README.md          # README holds the recent-activity table
+          git add assets README.md          # README holds the alt texts and the activity list
           if git diff --cached --quiet; then
             echo "No changes."
           else

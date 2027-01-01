@@ -1,6 +1,6 @@
-# ── Theme tokens: one palette per GitHub colour scheme ──────────────────────
-# Banknote-ink palette: jade ground, mint paper, songket gold as the single
-# accent, ringgit red reserved for "down" moves. Every graphic reads from here.
+# ── Theme tokens: one blue ink, one paper, one page per GitHub colour scheme ──
+# A single hue carries the whole profile. There is no second accent on purpose:
+# size, position and the cut between slab and page do the work instead.
 
 from dataclasses import dataclass
 
@@ -8,48 +8,45 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Theme:
     name: str      # "dark" or "light", used in file names
-    ground: str    # panel background
-    grid: str      # hairlines, gridlines, volume bars
-    ink: str       # primary text and "up" candles
-    muted: str     # secondary text, axes
-    gold: str      # the one accent: moving average, price tag, highlights
-    red: str       # "down" candles and negative deltas only
-    on_gold: str   # text sitting on a gold fill
-    guilloche: float  # opacity of the banknote line texture
-    series: tuple     # categorical colours for the language allocation bar
-    up: str = ""      # rising candles; empty means "use ink"
-    letters_up: bool = True   # draw the name's candles in the up colour too
-    scanlines: float = 0.0    # opacity of the terminal scanline texture in the header
+    page: str      # GitHub's own background; never drawn, only used to check contrast
+    ink: str       # text on the page
+    dim: str       # secondary text on the page
+    blue: str      # the ink: slabs, and letters that stand on the page
+    deep: str      # the same blue, sunk into the page: the sliver behind a slab
+    paper: str     # letters and text on a slab
+    soft: str      # secondary text on a slab
 
 
 DARK = Theme(
     name="dark",
-    ground="#071A17",   # black-jade terminal ground
-    grid="#16413A",     # grid jade
-    ink="#F1FAF5",      # near-white text
-    muted="#93C7B5",    # sage
-    gold="#F5B83D",     # saturated gold accent
-    red="#FF5C4A",      # falling candles, negative deltas
-    on_gold="#071A17",
-    guilloche=0.07,
-    series=("#F5B83D", "#2BE3A0", "#F1FAF5", "#93C7B5", "#2F7D6B", "#16413A"),
-    up="#2BE3A0",       # trading green: rising candles, chart line
-    scanlines=0.05,
+    page="#0D1117",
+    ink="#F2F5FF",
+    dim="#93A1D6",
+    blue="#2B4CFF",
+    deep="#17257A",
+    paper="#FFFFFF",
+    soft="#DEE5FF",
 )
 
 LIGHT = Theme(
     name="light",
-    ground="#F3F8F4",   # paper
-    grid="#C3D6CC",
-    ink="#06231F",      # deep jade ink
-    muted="#3D6358",
-    gold="#8A5F00",
-    red="#C23A26",
-    on_gold="#FFFFFF",
-    guilloche=0.09,
-    series=("#8A5F00", "#0B8A5C", "#06231F", "#3D6358", "#7FAF9F", "#C3D6CC"),
-    up="#0B8A5C",       # darker green that holds contrast on paper
-    scanlines=0.035,
+    page="#FFFFFF",
+    ink="#0B1440",
+    dim="#4C5A94",
+    blue="#1F3FF0",
+    deep="#C5D0FF",
+    paper="#FFFFFF",
+    soft="#DCE3FF",
 )
 
 THEMES = (DARK, LIGHT)
+
+
+def contrast(a: str, b: str) -> float:
+    """WCAG contrast ratio between two #RRGGBB colours."""
+    def lum(c):
+        ch = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b_ = (v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in ch)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b_
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)

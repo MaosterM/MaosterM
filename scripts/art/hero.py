@@ -1,202 +1,220 @@
-# ── Hero: a candlestick chart that rallies out of a range and spells the name ─
-# Each letter is drawn on a 9-row grid; every vertical run of a letter becomes
-# one candle. Plain candles lead in from the bottom left and trail off to the
-# top right, where a gold price tag carries the GitHub login.
+# ── Hero: the big word is a bar chart of the last few days ──────────────────
+# One letter per day, tallest on the busiest. On load the chart flips through
+# the past week, holds on yesterday, then cuts to today: the day change.
+# The slab's top edge is the average, so an above-average day breaks out of it.
 
-import random
+import datetime as dt
+from dataclasses import dataclass
+from math import sqrt
 
-from . import fonts
+from . import motion
 from .canvas import Canvas, fmt
-from .draw import panel, polyline
+from .letters import letter
 
-W, H = 860, 330
-ROWS = 9            # letter grid height
-PITCH = 13.0        # px between candle centres
-ROW = 13.0          # px per letter-grid row
-BODY = 9.6          # candle body width (wide enough that strokes read as letters)
-TOP = 82.0          # y of letter row 0
-CHART_X0 = 40.0     # first candle centre
-AXIS_X = 740.0      # right price axis
-VOL_BASE = 270.0    # volume bars grow up from here
-NARROW_BELOW = 480  # rendered px; on a phone the hero is about 340px wide
+H = 430
+STEPS = 6                       # day changes shown before the chart rests on today
 
-# ── Letters as column runs: each tuple is (first_row, last_row) of one candle ──
-GLYPHS = {
-    "M": [[(0, 8)], [(0, 2)], [(2, 4)], [(3, 5)], [(2, 4)], [(0, 2)], [(0, 8)]],
-    "I": [[(0, 8)], [(0, 8)]],
-    "N": [[(0, 8)], [(0, 2)], [(2, 4)], [(4, 6)], [(6, 8)], [(0, 8)]],
-    "G": [[(1, 7)], [(0, 1), (7, 8)], [(0, 0), (8, 8)], [(0, 0), (8, 8)],
-          [(0, 0), (4, 4), (8, 8)], [(0, 0), (4, 4), (8, 8)], [(1, 2), (4, 7)]],
-}
-LETTER_GAP = 2      # empty columns between letters
-LEAD_IN = 12        # plain candles before the name
-TRAIL = 10          # plain candles after the name
+# ── Timeline in seconds: quick flips, a held breath, one hard cut ──
+START = 0.7                     # the word stands still first, so it can be read
+FLIP = 0.2                      # each quick day
+CUT_AT = 2.8                    # yesterday is held until here, then today lands
+CUT_TIME = 0.34                 # how long the blade takes to cross
+HIT_TIME = 0.14                 # a letter's jump to today's height
+LAND = 0.16                     # settling back from the overshoot
+DONE = CUT_AT + CUT_TIME + 0.2  # everything has landed
 
 
-# ── Candle model: y grows downward, so an "up" candle closes above its open ──
-def _candle(x, open_y, close_y, rng, wick=(2, 7)):
-    hi = min(open_y, close_y) - rng.uniform(*wick)
-    lo = max(open_y, close_y) + rng.uniform(*wick)
-    return {"x": x, "open": open_y, "close": close_y, "high": hi, "low": lo,
-            "up": close_y < open_y}
+@dataclass(frozen=True)
+class Layout:
+    units: float                # drawing width; equals the usual pixel width, so letters keep their shape
+    skew: float                 # degrees the floor climbs to the right
+    base: float                 # y of the baseline at the left edge
+    low: float                  # letter height on a day without commits
+    high: float                 # letter height on the busiest day
+    band: float                 # slab below the baseline, where the dates sit
+    line_y: float
+    line_size: float
+    figure: float               # size of the number on each letter
 
 
-def _walk(rng, n, x0, start, drift, spread):
-    """Random walk of plain candles; drift < 0 trends up the screen."""
-    out, price = [], start
-    for i in range(n):
-        close = price + drift + rng.uniform(-spread, spread)
-        if abs(close - price) < 3:                        # avoid flat doji-only bodies
-            close = price + (3 if rng.random() < 0.5 else -3)
-        out.append(_candle(x0 + i * PITCH, price, close, rng))
-        price = close
-    return out
+WIDE = Layout(831, 4.0, 386, 118, 286, 44, 66, 47, 19)
+NARROW = Layout(309, 5.5, 364, 78, 236, 60, 50, 32, 15)
 
 
-def _letters(word, x0, rng):
-    out, x = [], x0
-    for ch in word:
-        for runs in GLYPHS[ch]:
-            for r0, r1 in runs:
-                top, bottom = TOP + r0 * ROW, TOP + (r1 + 1) * ROW - 2.5
-                down = r1 - r0 <= 2 and rng.random() < 0.18  # a few short red candles keep it a real chart
-                c = _candle(x, top if down else bottom, bottom if down else top, rng,
-                            wick=(1.5, 4) if len(runs) > 1 else (2, 7))
-                c["letter"] = True
-                out.append(c)
-            x += PITCH
-        x += LETTER_GAP * PITCH
-    return out, x - LETTER_GAP * PITCH
+def _labels(day, stacked):
+    d = dt.date.fromisoformat(day["date"])
+    return (f"{d:%a}", str(d.day)) if stacked else (f"{d:%a} {d.day}",)
 
 
-def _sma(candles, n=3):
-    pts = []
-    for i in range(len(candles)):
-        window = candles[max(0, i - n + 1): i + 1]
-        pts.append((candles[i]["x"], sum(c["close"] for c in window) / len(window)))
-    return pts
+def build(theme, hero, days) -> str:
+    word = hero["word"].upper()
+    n = len(word)
+    shown = days[-(n + STEPS):]
+    peak = max(1, *(d["count"] for d in shown))
+    counts = ", ".join(str(d["count"]) for d in shown[-n:])
+    c = Canvas(H, f"{hero['line']} {hero['word'].lower()}. Contributions on each of the last {n} days: {counts}.")
 
-
-def build(theme, person) -> str:
-    rng = random.Random(20270401)                         # fixed seed: same chart every build
-    c = Canvas(W, H, title=f"{person['name']} ({person['login']})",
-               desc=f"A candlestick chart whose candles spell {person['ticker_word']}. "
-                    f"{person['tagline']} {person['status']}.")
-
-    # ── Motion: candles print left to right, then the average line and tag ──
-    c.style(
-        ".k,.v{animation:print .42s cubic-bezier(.2,.75,.25,1) backwards}"
-        "@keyframes print{from{transform:scaleY(0);opacity:0}}"
-        ".ma{stroke-dasharray:1;animation:draw 1.2s ease-out backwards}"
-        "@keyframes draw{from{stroke-dashoffset:1}}"
-        ".tag{animation:slide .5s ease-out 2.9s backwards}"
-        "@keyframes slide{from{opacity:0;transform:translateX(-8px)}}"
-        # crosshair: sweeps the chart once after the print, then fades out
-        ".cross{opacity:0;animation:sweep 1.9s cubic-bezier(.45,0,.2,1) 3.2s both}"
-        "@keyframes sweep{0%{opacity:0;transform:translateX(0)}12%{opacity:1}"
-        "85%{opacity:1}100%{opacity:0;transform:translateX(var(--dx))}}"
-    )
-    c.narrow_below(NARROW_BELOW)
-
-    # ── Ground, banknote texture, gridlines ──
-    c.add(panel(W, H, theme))
-    # terminal scanlines: one hairline every 3px across the panel, clipped to its corners
-    c.add(f'<defs><pattern id="scan" width="6" height="3" patternUnits="userSpaceOnUse">'
-          f'<rect width="6" height="1" fill="{theme.ink}" opacity="{fmt(theme.scanlines)}"/></pattern>'
-          f'<clipPath id="panel"><rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="8"/></clipPath></defs>'
-          f'<rect width="{W}" height="{H}" fill="url(#scan)" clip-path="url(#panel)"/>')
-    for gy in (TOP - 4, TOP + 40, TOP + 84, TOP + 128, TOP + 172):
-        c.add(f'<line x1="24" x2="{fmt(AXIS_X)}" y1="{fmt(gy)}" y2="{fmt(gy)}" '
-              f'stroke="{theme.grid}" stroke-width="1"/>')
-    c.add(f'<line x1="{fmt(AXIS_X)}" x2="{fmt(AXIS_X)}" y1="{fmt(TOP - 14)}" y2="{fmt(VOL_BASE)}" '
-          f'stroke="{theme.muted}" stroke-width="1" opacity=".55"/>')
-
-    # ── Candle series: lead-in, the name, trail ──
-    lead = _walk(rng, LEAD_IN, CHART_X0, start=236, drift=-2.6, spread=7)
-    name, x_end = _letters(person["ticker_word"], CHART_X0 + (LEAD_IN + 1) * PITCH, rng)
-    trail = _walk(rng, TRAIL, x_end + 2 * PITCH, start=TOP + 52, drift=-2.2, spread=7)
-    series = lead + name + trail
-
-    # ── Volume bars under every candle ──
-    vol = []
-    for i, k in enumerate(series):
-        hgt = rng.uniform(4, 15) * (1.5 if k.get("letter") else 1)   # volume spikes on the breakout
-        delay = 120 + i * 44
-        vol.append(
-            f'<rect class="v" style="transform-origin:{fmt(k["x"])}px {fmt(VOL_BASE)}px;'
-            f'animation-delay:{delay}ms" x="{fmt(k["x"] - BODY / 2)}" y="{fmt(VOL_BASE - hgt)}" '
-            f'width="{fmt(BODY)}" height="{fmt(hgt)}" fill="{theme.grid}"/>')
-    c.add("".join(vol))
-
-    # ── Candles: wick line + body, grouped so they print together ──
-    for i, k in enumerate(series):
-        up_colour = (theme.up or theme.ink) if (theme.letters_up or not k.get("letter")) else theme.ink
-        colour = up_colour if k["up"] else theme.red
-        alpha = 1 if k.get("letter") else 0.5            # context candles stay quiet
-        top, bot = min(k["open"], k["close"]), max(k["open"], k["close"])
-        delay = 120 + i * 44
-        c.add(
-            f'<g class="k" opacity="{fmt(alpha)}" style="transform-origin:{fmt(k["x"])}px '
-            f'{fmt(k["open"])}px;animation-delay:{delay}ms">'
-            f'<line x1="{fmt(k["x"])}" x2="{fmt(k["x"])}" y1="{fmt(k["high"])}" y2="{fmt(k["low"])}" '
-            f'stroke="{colour}" stroke-width="1.3"/>'
-            f'<rect x="{fmt(k["x"] - BODY / 2)}" y="{fmt(top)}" width="{fmt(BODY)}" '
-            f'height="{fmt(max(bot - top, 1.5))}" fill="{colour}" rx="1"/></g>')
-
-    # ── Gold moving averages over the plain stretches ──
-    line_delay = 120 + len(series) * 44
-    for seg in (lead, trail):
-        c.add(f'<path class="ma" pathLength="1" style="animation-delay:{line_delay}ms" '
-              f'd="{polyline(_sma(seg))}" fill="none" stroke="{theme.gold}" '
-              f'stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>')
-
-    # ── Last price: dashed level line and the gold tag on the axis ──
-    last = trail[-1]
-    tag_text = person["login"].upper()
-    tag_w = fonts.measure(tag_text, "label_b", 12.5, 0.04) + 18
-    ty = last["close"]
-    c.add(f'<g class="tag"><line x1="{fmt(last["x"] + 6)}" x2="{fmt(AXIS_X)}" y1="{fmt(ty)}" '
-          f'y2="{fmt(ty)}" stroke="{theme.gold}" stroke-dasharray="3 3"/>'
-          f'<path d="M{fmt(AXIS_X + 2)},{fmt(ty)} L{fmt(AXIS_X + 10)},{fmt(ty - 11)} '
-          f'L{fmt(AXIS_X + 10 + tag_w)},{fmt(ty - 11)} L{fmt(AXIS_X + 10 + tag_w)},{fmt(ty + 11)} '
-          f'L{fmt(AXIS_X + 10)},{fmt(ty + 11)}Z" fill="{theme.gold}"/>'
-          + c.text(AXIS_X + 18, ty + 4.5, tag_text, "label_b", 12.5, theme.on_gold,
-                   tracking=0.5, wrap=False)
-          + "</g>")
-
-    # ── Crosshair: dashed gold lines riding along the candle highs ──
-    first, dx = series[0], last["x"] - series[0]["x"]
-    c.add(f'<g class="cross" style="--dx:{fmt(dx)}px">'
-          f'<line x1="{fmt(first["x"])}" x2="{fmt(first["x"])}" y1="{fmt(TOP - 14)}" y2="{fmt(VOL_BASE)}" '
-          f'stroke="{theme.gold}" stroke-width="1" stroke-dasharray="2 3"/>'
-          f'<rect x="{fmt(first["x"] - 3)}" y="{fmt(TOP - 17)}" width="6" height="6" '
-          f'transform="rotate(45 {fmt(first["x"])} {fmt(TOP - 14)})" fill="{theme.gold}"/></g>')
-
-    with c.only("wide"):
-        _wide_text(c, theme, person)
-    with c.only("narrow"):
-        _narrow_text(c, theme, person)
+    for cls, lay in (("wide", WIDE), ("narrow", NARROW)):
+        with c.only(cls):
+            with c.group(f'transform="skewY(-{fmt(lay.skew)})"'):
+                _scene(c, theme, hero["line"], word, shown, peak, lay, cls)
+        if cls == "wide":
+            _note(c, theme, hero["note"], lay)
     return c.render()
 
 
-# ── Desktop: name and place on the left, what I'm building on the right, tagline below ──
-def _wide_text(c, theme, person):
-    c.text(32, 44, person["name"], "display", 22, theme.ink)
-    name_w = fonts.measure(person["name"], "display", 22)
-    c.text(32 + name_w + 14, 43, person["place"], "label", 14, theme.muted)
-    c.text(W - 32, 43, person["status"], "label", 14, theme.ink, anchor="end")
-    status_w = fonts.measure(person["status"], "label", 14)
-    c.add(f'<circle cx="{fmt(W - 32 - status_w - 11)}" cy="38.5" r="4" fill="{theme.gold}"/>')
-    c.text(32, 307, person["tagline"], "body", 15.5, theme.ink)
+def _note(c, theme, note, lay):
+    """Caption in the wedge the climbing floor leaves free at the bottom right."""
+    with c.only("wide"), c.group(f'transform="skewY(-{fmt(lay.skew)})"'):
+        c.text("99.5%", lay.base + lay.band + 23, note, "label", 15, theme.dim, anchor="end")
 
 
-# ── Phone: the hero renders at about 0.4x, so 14px text here would show at 5-6px ──
-# Free space: the band above the chart (y 0 to 64) and below the volume bars
-# (y 276 to 324). Anything 860 units wide is the full width of the phone.
-def _narrow_text(c, theme, person):
-    c.text(32, 58, person["name"], "display", 46, theme.ink)
-    room = W - 64 - 24                                    # margins, then the dot and its gap
-    size = next((s for s in (34, 30, 26) if fonts.measure(person["status"], "label", s) <= room), 26)
-    c.add(f'<circle cx="{fmt(32 + size * 0.3)}" cy="{fmt(310 - size * 0.34)}" r="{fmt(size * 0.28)}" '
-          f'fill="{theme.gold}"/>')
-    c.text(32 + size * 0.9, 310, person["status"], "label", size, theme.ink)
+def _scene(c, theme, line, word, shown, peak, lay, cls):
+    n = len(word)
+
+    def height(count):
+        return lay.low + (lay.high - lay.low) * sqrt(count / peak)   # square root keeps quiet days visible
+
+    today = shown[-n:]
+    heights = [height(d["count"]) for d in today]
+    top = lay.base - sum(heights) / n                                # the average day
+    floor = lay.base + lay.band
+
+    c.text(4, lay.line_y, line, "head", lay.line_size, theme.ink)
+
+    # ── Two-tone inks: one colour on the page, another from the slab's edge down ──
+    letters, figures = f"l-{cls}", f"f-{cls}"
+    c.add(split_ink(letters, top, theme.blue, theme.paper) + split_ink(figures, top, theme.ink, theme.paper))
+
+    for state in ("move", "rest"):
+        moving = state == "move"
+        with c.only(state):
+            _sliver(c, theme, lay, top, floor, moving)
+            c.add(f'<rect y="{fmt(top)}" width="100%" height="{fmt(floor - top)}" fill="{theme.blue}"/>')
+            with c.fluid(lay.units, f'fill="url(#{letters})"'):
+                _letters(c, word, shown, heights, height, lay, moving)
+            _figures(c, today, heights, top, lay, f"url(#{figures})", moving)
+            _dates(c, theme, shown, n, lay, cls, state, moving)
+            if moving:
+                _cut(c, theme, lay)
+
+
+def split_ink(name, y, above, below):
+    """A gradient that flips colour at height `y`, over one pixel so the slanted edge stays smooth."""
+    return (f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{fmt(y - 0.5)}" '
+            f'y2="{fmt(y + 0.5)}"><stop stop-color="{above}"/><stop offset="1" stop-color="{below}"/></linearGradient>')
+
+
+# ── Sliver: a darker sheet behind the slab that snaps to a new angle on every flip ──
+def _sliver(c, theme, lay, top, floor, moving):
+    u = lay.units
+
+    def pose(a, b, d, e):
+        return f"M0 {fmt(top + a)}L{fmt(u)} {fmt(top + b)}V{fmt(floor + d)}L0 {fmt(floor + e)}Z"
+
+    rest = pose(34.0, -24.0, -30.0, 26.0)
+    with c.fluid(u):
+        if not moving:
+            c.add(f'<path fill="{theme.deep}" d="{rest}"/>')
+            return
+        poses = [pose(-20.0, 26.0, 10.0, -24.0), pose(20.0, -38.0, -18.0, 12.0), pose(-12.0, -14.0, -26.0, -10.0)]
+        times = [START + FLIP * k for k in range(STEPS)] + [CUT_AT, CUT_AT + CUT_TIME]
+        keys = [(0.0, rest)] + [(t, poses[k % 3]) for k, t in enumerate(times[:-1])] + [(times[-1], rest)]
+        c.add(f'<path fill="{theme.deep}" d="{rest}">{motion.step("d", keys)}</path>')
+
+
+# ── Letters: each takes over its right-hand neighbour's height at every day change ──
+def _letters(c, word, shown, heights, height, lay, moving):
+    n = len(word)
+    col = lay.units / n
+    width = col * 0.92
+
+    def d(i, h, digits=1):
+        return letter(word[i], width, h, i * col + col * 0.04, lay.base, digits)
+
+    for i in range(n):
+        if not moving:
+            c.add(f'<path d="{d(i, heights[i])}"/>')
+            continue
+        lag = (n - 1 - i) * 0.014                         # new days arrive from the right
+        cut = _blade_over((i + 0.5) / n)                  # today appears in the blade's wake
+        flat = d(i, lay.low)
+        past = [height(shown[i + s]["count"]) for s in range(STEPS)]
+        over = heights[i] + (9 if heights[i] >= past[-1] else -6)    # land slightly past the pose
+        frames = [(0.0, flat, motion.CUT), (START + lag, flat, motion.CUT)]
+        frames += [(START + lag + FLIP * (s + 1), d(i, h, 0), motion.SNAP) for s, h in enumerate(past)]
+        frames += [
+            (cut, d(i, past[-1], 0), motion.CUT),
+            (cut + HIT_TIME, d(i, max(over, lay.low), 0), motion.SNAP),
+            (cut + HIT_TIME + LAND, d(i, heights[i]), motion.SETTLE),
+            (motion.RESET, d(i, heights[i]), motion.CUT),
+            (motion.CYCLE, flat, motion.SNAP),
+        ]
+        c.add(f'<path d="{flat}">{motion.animate("d", frames)}</path>')
+
+
+# ── The count on each letter, shown only once the chart has landed ──
+def _figures(c, today, heights, top, lay, fill, moving):
+    n = len(today)
+    with c.group(f'fill="{fill}"' + (' opacity="0"' if moving else "")):
+        if moving:
+            c.add(motion.animate("opacity", [(0.0, 0, motion.CUT), (DONE, 0, motion.CUT),
+                                             (DONE + 0.15, 1, motion.SNAP), (motion.RESET - 0.2, 1, motion.CUT),
+                                             (motion.RESET, 0, motion.CUT)]))
+        for i, (day, h) in enumerate(zip(today, heights)):
+            y = lay.base - h - 9
+            if y - lay.figure < top < y + 4:             # never let the slab's edge run through a figure
+                y = top - 7
+            c.text(f"{(i + 0.5) / n * 100:.2f}%", y, str(day["count"]), "strong", lay.figure, anchor="middle")
+
+
+# ── Dates: one long strip that slides a column per day under a fixed "today" marker ──
+def _dates(c, theme, shown, n, lay, cls, state, moving):
+    col = 100 / n
+    stacked = cls == "narrow"
+    y = lay.base + (24 if stacked else 29)
+    chip = f"c-{cls}-{state}"
+    rect = (f'<rect x="{fmt(100 - col)}%" y="{fmt(lay.base + 6)}" width="{fmt(col)}%" '
+            f'height="{fmt(lay.band - 5)}"')
+    c.add(f'<clipPath id="{chip}">{rect}/></clipPath>{rect} fill="{theme.paper}"/>')
+
+    first = len(shown) - n
+    for fill, clip in ((theme.paper, ""), (theme.blue, f' clip-path="url(#{chip})"')):
+        # the white copy stops at the marker; the blue copy only shows inside it
+        with c.group(f'fill="{fill}"{clip}'), c.group('x="0%" overflow="visible"', tag="svg"):
+            if moving:
+                def at(steps_left):
+                    return f"{fmt(steps_left * col)}%"
+                frames = [(0.0, at(STEPS), motion.CUT), (START + FLIP, at(STEPS), motion.CUT)]
+                frames += [(START + FLIP * (s + 1), at(STEPS - s), motion.SNAP) for s in range(1, STEPS)]
+                frames += [(CUT_AT, at(1), motion.CUT), (CUT_AT + CUT_TIME, at(0), motion.SNAP),
+                           (motion.RESET, at(0), motion.CUT), (motion.CYCLE, at(STEPS), motion.SNAP)]
+                c.add(motion.animate("x", frames))
+            for j, day in enumerate(shown if moving else shown[-n:]):
+                column = j - first if moving else j
+                x = f"{fmt((column + 0.5) * col)}%"
+                for k, part in enumerate(_labels(day, stacked)):
+                    c.text(x, y + k * 18, part, "strong" if clip else "label", 15, anchor="middle")
+
+
+# ── The cut: three leaning slivers of bare page that slice yesterday off the slab ──
+BLADE_FROM, BLADE_TO = 1.05, -0.3       # travel, in widths of the image
+BLADE_LEAN, BLADE_WIDTH = 0.16, 0.075
+
+
+def _blade_over(x):
+    """When the wide blade covers the point `x` (0 left, 1 right)."""
+    middle = (BLADE_LEAN + BLADE_WIDTH) / 2
+    return CUT_AT + CUT_TIME * (BLADE_FROM + middle - x) / (BLADE_FROM - BLADE_TO)
+
+
+def _cut(c, theme, lay):
+    u, tall = lay.units, H + 90
+    away, gone = fmt(u * BLADE_FROM), fmt(u * BLADE_TO)
+    with c.fluid(u, f'fill="{theme.page}"'):
+        for width, late in ((BLADE_WIDTH, 0.0), (0.02, 0.05), (0.006, 0.08)):
+            start = CUT_AT + late
+            with c.group(f'x="{away}" overflow="visible" width="{fmt(u)}" height="{tall}"', tag="svg"):
+                c.add(motion.animate("x", [(0.0, away, motion.CUT), (start, away, motion.CUT),
+                                           (start + CUT_TIME, gone, motion.CUT), (motion.CYCLE, gone, motion.CUT)]))
+                c.add(f'<path d="M{fmt(u * BLADE_LEAN)} 0h{fmt(u * width)}L{fmt(u * width)} {tall}H0Z"/>')

@@ -1,115 +1,100 @@
-"""Render every SVG in assets/ from profile.toml, plus live GitHub data.
+"""Redraw the profile: every SVG in assets/, and the generated parts of README.md.
 
 Usage:
-  python scripts/build.py                # static art + empty live panels (no token)
-  GH_TOKEN=... python scripts/build.py   # static art + live market data and cards
-  python scripts/build.py --demo --out preview/   # sample data, for checking layout only
+  GH_TOKEN=... python scripts/build.py            # live data; this is what the workflow runs
+  python scripts/build.py --demo --out preview    # made-up numbers, to check the layout without a token
 """
 
-# ── Imports and paths ──
 import argparse
 import datetime as dt
 import os
 import random
 import sys
 import tomllib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from art import activity, cards, hero, market, sections, stack, tape          # noqa: E402
-from art.github import fetch_activity, fetch_profile, fetch_repo           # noqa: E402
-from art.theme import THEMES                               # noqa: E402
+from art import activity, hero, projects, readme, tape, year                # noqa: E402
+from art.github import fetch_activity, fetch_profile, fetch_repo            # noqa: E402
+from art.theme import THEMES                                                # noqa: E402
 
 
-# ── Sample data so layout can be checked without a token (never committed) ──
+# ── Made-up data in the same shape as the real thing ──
 def demo_data(profile):
-    rng = random.Random(3)
+    rng = random.Random(7)
     today = dt.date.today()
-    days = []
-    for i in range(371):
-        d = today - dt.timedelta(days=370 - i)
-        busy = 1.0 + 1.4 * (i / 371) + (0.8 if d.weekday() >= 5 else 0)   # ramps up over the year
-        days.append({"date": d.isoformat(), "count": max(0, int(rng.gauss(busy * 1.6, 2.4)))})
-    live = {
-        "updated": today.isoformat(), "days": days, "commits": 812, "prs": 37, "repos": 7,
-        "stars": 14, "followers": 4,
-        "languages": [("Python", 412000), ("JavaScript", 280000), ("TypeScript", 120000),
-                      ("Java", 95000), ("CSS", 40000), ("HTML", 22000), ("R", 9000)],
-    }
-    repos = {p["repo"]: {"stars": rng.randint(0, 9), "weeks": [max(0, int(rng.gauss(4, 3))) for _ in range(26)]}
-             for p in profile["projects"] if p.get("repo")}
-    day = today.isoformat()
-    events = [
-        {"kind": "release", "repo": "MaosterM/bursakit", "date": day, "title": "v0.1.2", "url": ""},
-        {"kind": "merged", "repo": "MaosterM/financial-datascience-dashboard", "date": day,
-         "title": "feat: add structured logging and a central error handler", "url": ""},
-        {"kind": "push", "repo": "MaosterM/sisa", "date": day, "count": 3},
-        {"kind": "created", "repo": "MaosterM/klypt", "date": day},
-        {"kind": "merged", "repo": "MaosterM/klypt", "date": day,
-         "title": "feat: scaffold Next.js app with Tailwind", "url": ""},
-    ]
+    days = [{"date": (today - dt.timedelta(days=370 - i)).isoformat(),
+             "count": max(0, int(rng.gauss(1 + i / 90, 4)))} for i in range(371)]
+    live = {"days": days, "languages": [("Python", 9), ("TypeScript", 6), ("JavaScript", 2)]}
+    repos = {p["repo"]: {"stars": rng.randint(0, 9), "weeks": [max(0, int(rng.gauss(6, 9))) for _ in range(16)]}
+             for p in profile["projects"]}
+    repo = profile["projects"][0]["repo"]
+    events = [{"kind": kind, "repo": repo, "date": today.isoformat(), "title": title, "url": f"https://github.com/{repo}"}
+              for kind, title in (("release", "v1.2.0"), ("merged", "feat: cache exchange rates for a day"),
+                                  ("merged", "fix: skip months without a rate"), ("merged", "docs: add a quick start"))]
     return live, repos, events
 
 
-# ── Write a file only when its bytes change, so git sees no churn ──
+def live_data(profile, token):
+    login, names = profile["login"], [p["repo"] for p in profile["projects"]]
+    with ThreadPoolExecutor() as pool:                   # separate questions, so ask them all at once
+        live = pool.submit(fetch_profile, token, login)
+        events = pool.submit(fetch_activity, token, login)
+        repos = dict(zip(names, pool.map(lambda name: fetch_repo(token, name), names)))
+        return live.result(), repos, events.result()
+
+
+# ── Write a file only when its text changes, so git sees no churn ──
 def write(path: Path, content: str) -> None:
-    if path.exists() and path.read_text() == content:
+    if path.exists() and path.read_text(encoding="utf-8") == content:
         return
-    path.write_text(content)
+    path.write_text(content, encoding="utf-8", newline="\n")
     print(f"  wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--demo", action="store_true", help="use sample data (layout checks only)")
-    ap.add_argument("--out", default=str(ROOT / "assets"))
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--demo", action="store_true", help="use made-up data and leave README.md alone")
+    ap.add_argument("--out", default=str(ROOT / "assets"), help="folder for the SVGs")
     args = ap.parse_args()
+    token = os.environ.get("GH_TOKEN")
+    if not args.demo and not token:
+        ap.error("set GH_TOKEN for live data, or use --demo --out preview to check the layout")
 
-    profile = tomllib.loads((ROOT / "profile.toml").read_text())
+    profile = tomllib.loads((ROOT / "profile.toml").read_text(encoding="utf-8"))
+    try:
+        live, repos, events = demo_data(profile) if args.demo else live_data(profile, token)
+    except Exception as err:                             # network or API trouble: yesterday's art stays up
+        print(f"GitHub fetch failed, leaving everything as it is: {err}", file=sys.stderr)
+        return 1
+
+    # ── Every graphic on the page, top to bottom: (file name, height, link, how to draw it) ──
+    headlines = activity.news(events, profile["projects"], profile["headlines"])
+    busiest = projects.selected(profile["projects"], repos)
+    page = [("hero", hero.H, None, lambda t: hero.build(t, profile["hero"], live["days"])),
+            ("tape", tape.H, None, lambda t: tape.build(t, headlines))]
+    for k, p in enumerate(profile["projects"]):
+        page.append((f"project-{p['slug']}", projects.H, f"https://github.com/{p['repo']}",
+                     lambda t, k=k, p=p: projects.build(t, p, repos[p["repo"]], p["slug"] == busiest, k)))
+    page.append(("year", year.H, None, lambda t: year.build(t, live)))
+
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    base = f"https://raw.githubusercontent.com/{profile['login']}/{profile['login']}/main/assets"
+    images = []
+    for name, height, href, draw in page:
+        for theme in THEMES:
+            svg = draw(theme)
+            write(out / f"{name}-{theme.name}.svg", svg)
+        images.append(readme.picture(base, name, svg, height, href))
 
-    # ── Live data: fetched first, so a failed fetch leaves yesterday's art untouched ──
-    token = os.environ.get("GH_TOKEN")
-    login = os.environ.get("GH_LOGIN") or profile["person"]["login"]
-    live, repos, events = None, {}, None
-    if args.demo:
-        live, repos, events = demo_data(profile)
-    elif token:
-        try:
-            live = fetch_profile(token, login)
-            repos = {p["repo"]: fetch_repo(token, p["repo"])
-                     for p in profile["projects"] if p.get("repo")}
-            events = fetch_activity(token, login, limit=30)
-        except Exception as err:                         # network/API trouble: keep old files
-            print(f"GitHub fetch failed, leaving assets as they are: {err}", file=sys.stderr)
-            return 1
-    else:
-        print("No GH_TOKEN set: live panels render their empty state.")
-
-    # ── Render both colour schemes ──
-    for theme in THEMES:
-        t = theme.name
-        write(out / f"hero-{t}.svg", hero.build(theme, profile["person"]))
-        if events is not None or not (out / f"tape-{t}.svg").exists():   # keep live news on offline builds
-            headlines = tape.news(events, profile["projects"], profile["headlines"])
-            write(out / f"tape-{t}.svg", tape.build(theme, headlines))
-        write(out / f"stack-{t}.svg", stack.build(theme, profile["stack"]))
-        for sec in profile.get("sections", []):
-            write(out / f"section-{sec['slug']}-{t}.svg", sections.build(theme, sec))
-        for p in profile["projects"]:
-            card = out / f"card-{p['slug']}-{t}.svg"
-            if live or not p.get("repo") or not card.exists():   # keep live cards on offline builds
-                write(card, cards.build(theme, p, repos.get(p.get("repo"))))
-        if live or not (out / f"market-{t}.svg").exists():    # never replace real data with a blank
-            write(out / f"market-{t}.svg", market.build(theme, live))
-
-    # ── Recent activity list inside README.md (only with fresh data, never in --demo) ──
-    if events is not None and not args.demo:
-        readme = ROOT / "README.md"
-        write(readme, activity.splice(readme.read_text(), activity.render(events[:6], login)))
+    if not args.demo:
+        path = ROOT / "README.md"
+        text = readme.splice(path.read_text(encoding="utf-8"), "ART", "<p>\n" + "\n".join(images) + "\n</p>")
+        write(path, readme.splice(text, "LATEST", activity.latest(events, profile["login"])))
     return 0
 
 

@@ -5,26 +5,21 @@
 import datetime as dt
 import json
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 API = "https://api.github.com/graphql"
 
 PROFILE_QUERY = """
 query($login: String!) {
   user(login: $login) {
-    followers { totalCount }
     repositories(ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC, first: 100) {
-      totalCount
       nodes {
-        stargazerCount
         languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
           edges { size node { name } }
         }
       }
     }
     contributionsCollection {
-      totalCommitContributions
-      restrictedContributionsCount
-      totalPullRequestContributions
       contributionCalendar {
         weeks { contributionDays { date contributionCount } }
       }
@@ -68,7 +63,7 @@ def _query(token, query, variables):
     return body["data"]
 
 
-# ── Profile-wide numbers for the market panel ──
+# ── A year of daily contributions, and languages by size across public repos ──
 def fetch_profile(token, login, today=None):
     user = _query(token, PROFILE_QUERY, {"login": login})["user"]
     cc = user["contributionsCollection"]
@@ -82,20 +77,11 @@ def fetch_profile(token, login, today=None):
     for repo in user["repositories"]["nodes"]:
         for edge in repo["languages"]["edges"]:
             langs[edge["node"]["name"]] = langs.get(edge["node"]["name"], 0) + edge["size"]
-    return {
-        "updated": today.isoformat(),
-        "days": days,
-        "commits": cc["totalCommitContributions"] + cc["restrictedContributionsCount"],
-        "prs": cc["totalPullRequestContributions"],
-        "repos": user["repositories"]["totalCount"],
-        "stars": sum(r["stargazerCount"] for r in user["repositories"]["nodes"]),
-        "followers": user["followers"]["totalCount"],
-        "languages": sorted(langs.items(), key=lambda kv: -kv[1]),
-    }
+    return {"days": days, "languages": sorted(langs.items(), key=lambda kv: -kv[1])}
 
 
-# ── Per-project stars and 26 weekly commit counts (None if the repo is hidden) ──
-def fetch_repo(token, full_name, today=None, weeks=26, max_pages=5):
+# ── Per-project stars and weekly commit counts, newest week last ──
+def fetch_repo(token, full_name, today=None, weeks=16, max_pages=5):
     owner, name = full_name.split("/", 1)
     today = today or dt.date.today()
     start = today - dt.timedelta(days=weeks * 7 - 1)
@@ -127,7 +113,7 @@ def fetch_repo(token, full_name, today=None, weeks=26, max_pages=5):
     return {"stars": stars, "weeks": counts}
 
 
-# ── Recent public activity (REST events feed) for the README's activity list ──
+# ── Recent public activity (REST events feed) for the tape and the README list ──
 def _rest(token, url):
     req = urllib.request.Request(url, headers={"Authorization": f"bearer {token}", "User-Agent": "profile-art",
                                                "Accept": "application/vnd.github+json"})
@@ -144,12 +130,25 @@ def _pull(token, repo, number):
         return "", f"https://github.com/{repo}/pull/{number}", False
 
 
-def fetch_activity(token, login, limit=6):
+def _number(payload):
+    return payload.get("number") or payload.get("pull_request", {}).get("number")
+
+
+def _pulls(token, events):
+    """{(repo, number): (title, url, merged)} for every pull request in the feed."""
+    wanted = {(e["repo"]["name"], _number(e.get("payload", {}))) for e in events if e["type"] == "PullRequestEvent"}
+    wanted = [(repo, number) for repo, number in wanted if number]
+    with ThreadPoolExecutor() as pool:
+        return dict(zip(wanted, pool.map(lambda key: _pull(token, *key), wanted)))
+
+
+def fetch_activity(token, login, limit=30):
     events = _rest(token, f"https://api.github.com/users/{login}/events/public?per_page=60")
     items, pushed, seen_prs = [], {}, set()
+    pulls = _pulls(token, events)
     for ev in events:
         repo = ev["repo"]["name"]
-        if repo.lower() == f"{login}/{login}".lower():    # skip the profile repo's own bot commits
+        if repo.lower() == f"{login}/{login}".lower():    # skip this repo's own commits
             continue
         day = ev["created_at"][:10]
         kind, p = ev["type"], ev.get("payload", {})
@@ -161,11 +160,11 @@ def fetch_activity(token, login, limit=6):
             pushed[repo] = {"kind": "push", "repo": repo, "date": day, "count": 1}
             items.append(pushed[repo])
         elif kind == "PullRequestEvent" and p.get("action") in ("opened", "closed"):
-            number = p.get("number") or p.get("pull_request", {}).get("number")
+            number = _number(p)
             if not number or (repo, number) in seen_prs:  # one line per PR, newest state wins
                 continue
             seen_prs.add((repo, number))
-            title, url, merged = _pull(token, repo, number)
+            title, url, merged = pulls[repo, number]
             if p["action"] == "closed" and not merged:
                 continue
             items.append({"kind": "merged" if merged else "opened", "repo": repo, "date": day,
