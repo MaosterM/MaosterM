@@ -14,7 +14,7 @@ SHADE = "#3A4A9C"       # secondary text on white
 # ── The sea, by depth: px down the page -> colour ──
 # A night sky, brightest just under the surface, then darker all the way down.
 SEA = [(0, "#0A1154"), (260, "#1228BE"), (455, "#1C55FF"), (505, "#2B83FF"), (640, "#1B46F2"),
-       (900, "#122BBB"), (1180, "#0B1B80"), (1385, "#080F4A")]
+       (960, "#122BBB"), (1365, "#0B1B80"), (1618, "#080F4A")]
 
 
 def contrast(a: str, b: str) -> float:

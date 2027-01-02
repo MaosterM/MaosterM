@@ -70,9 +70,9 @@ def draw(c, days, y, page_height):
         with c.group(f'class="rest" fill="{CYAN}" opacity="{STRENGTH}"'):
             sheet(0.0)
         with c.group(f'class="move" fill="{CYAN}" opacity="{STRENGTH}"'):
-            for k in range(PAGES):
+            for k in range(1 if c.calm else PAGES):
                 with c.group('visibility="hidden"' if k else ""):
-                    c.add(motion.page_of(k, PAGES, motion.BEAT))
+                    c.add("" if c.calm else motion.page_of(k, PAGES, motion.BEAT))
                     sheet(2 * pi * k / PAGES)
         with c.group('class="move" fill="url(#glow)"'):      # one louder sheet, lit only in the wave's wake
             sheet(0.0, boost=0.34)

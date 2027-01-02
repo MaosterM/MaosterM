@@ -32,24 +32,34 @@ _PLACES = {"class", "transform", "x", "y", "width", "height", "viewBox", "preser
 
 
 class Canvas:
-    def __init__(self, height: int, title: str, scene, narrow_below: int = 560):
+    def __init__(self, height: int, title: str, scene, narrow_below: int = 560, calm: bool = False):
         """`scene` paints the page's background behind everything drawn here, and the passing wave in front.
 
         `narrow_below` is the width in px under which the "narrow" layer takes over. GitHub's
         README column is about 310 on phones, 380 to 650 on tablets and 830 on desktops.
+        A browser repaints the whole image whenever anything in it moves. `calm` keeps the water still between waves,
+        for an image with a lot of type and hardly any water in sight.
         """
-        self.h, self.title, self.narrow_below = height, title, narrow_below
+        self.h, self.title, self.narrow_below, self.calm = height, title, narrow_below, calm
         self.parts: list[str] = []
         self.css: list[str] = []
         self.chars: dict[str, set[str]] = defaultdict(set)   # font style -> glyphs used
         self.open: list[tuple[str, str]] = []                # groups we are currently inside
         self.gaps: list[str] = []                            # holes the foreground leaves in the background
+        self.shapes: dict[tuple[str, str], str] = {}         # outlines drawn so far -> their ids
         self.field_ink = "#fff"                              # how strongly the background shows: white is fully
         self.scene = scene
         scene.behind(self)
 
     def add(self, markup: str) -> None:
         self.parts.append(markup)
+
+    def shape(self, d: str, extra: str = "") -> str:
+        """Markup for an outline. Drawn again, it only points at the first one, so a moving copy costs next to nothing."""
+        if (d, extra) in self.shapes:
+            return f'<use href="#{self.shapes[d, extra]}"/>'
+        name = self.shapes[d, extra] = f"s{len(self.shapes)}"
+        return f'<path id="{name}" d="{d}"{extra}/>'
 
     def style(self, css: str) -> None:
         self.css.append(css)

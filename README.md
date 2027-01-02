@@ -5,11 +5,10 @@
 <a href="https://github.com/MaosterM/bursakit"><picture><img alt="Bursakit: Bursa Malaysia prices, the OPR and ringgit rates as pandas DataFrames, cached locally." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-bursakit.svg" width="100%" height="150" align="top"></picture></a>
 <a href="https://github.com/MaosterM/financial-datascience-dashboard"><picture><img alt="Quant: Portfolio optimisation and dashboards, moving to live stocks, FX and crypto." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-quant.svg" width="100%" height="150" align="top"></picture></a>
 <a href="https://github.com/MaosterM/sisa"><picture><img alt="Sisa: Demand forecasts for food and drink chains, turned into a daily kitchen prep plan." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-sisa.svg" width="100%" height="150" align="top"></picture></a>
-<picture><img alt="753 contributions in the last twelve months. Languages in my public repos: Python 53%, TypeScript 36%, JavaScript 7%. I also know some Java, PHP, SQL, R and HTML/CSS." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/year.svg" width="100%" height="432" align="top"></picture>
+<picture><img alt="Languages, by share of my public code: Python 54%, TypeScript 36%, JavaScript 7%, Shell 2%, HTML/CSS 2%. Also used: Rust, Java, PHP, SQL, R. Next: Go. Frameworks and tools: React, Next.js, Angular, Tailwind, FastAPI, Express, Node, Tauri, pandas, Polars, LightGBM, Kafka, Flink, MongoDB, Docker." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/stack.svg" width="100%" height="318" align="top"></picture>
+<picture><img alt="753 contributions in the last year." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/year.svg" width="100%" height="350" align="top"></picture>
 </p>
 <!-- ART:END -->
-
-<samp>python, pandas, fastapi, typescript, angular, react, node, express, mongodb, docker</samp>
 
 <details>
 <summary>Latest activity</summary>
@@ -24,7 +23,7 @@
 
 </details>
 
-<sub>Every word up there is a chart, and the characters in the water are one too, with a column for each day. <a href="scripts/build.py">This script</a> redraws it all each night from my GitHub activity, under that night's moon.</sub>
+<sub>Most of the big words up there are charts, and the characters in the water are one too, with a column for each day. <a href="scripts/build.py">This script</a> redraws it all each night from my GitHub activity, under that night's moon.</sub>
 
 <!-- CONTACT: fill in, then delete this line and the closing arrow below
 <samp><a href="https://YOUR-PORTFOLIO-URL">portfolio</a>, <a href="https://www.linkedin.com/in/YOUR-HANDLE">linkedin</a>, <a href="mailto:YOU@EXAMPLE.COM">email</a></samp>

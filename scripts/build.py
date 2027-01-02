@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from art import activity, hero, projects, readme, tape, year                # noqa: E402
+from art import activity, hero, projects, readme, stack, tape, year         # noqa: E402
 from art.github import fetch_activity, fetch_profile, fetch_repo            # noqa: E402
 from art.scene import Scene                                                 # noqa: E402
 
@@ -80,7 +80,8 @@ def main() -> int:
     for k, p in enumerate(profile["projects"]):
         page.append((f"project-{p['slug']}", projects.H, f"https://github.com/{p['repo']}", lambda y, sea, k=k, p=p:
                      projects.build(p, repos[p["repo"]], p["slug"] == busiest, k, y, sea)))
-    page.append(("year", year.H, None, lambda y, sea: year.build(live, profile["languages"]["also"], y, sea)))
+    page.append(("stack", stack.H, None, lambda y, sea: stack.build(live["languages"], profile["stack"], y, sea)))
+    page.append(("year", year.H, None, lambda y, sea: year.build(live, y, sea)))
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

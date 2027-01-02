@@ -1,4 +1,4 @@
-# ── Year: the total, the languages, and a word with one letter per month ────
+# ── Year: the total, and a word with one letter per month ───────────────────
 # GitHub's yearly calendar touches 13 months: the same month last year through
 # this one. CONTRIBUTIONS has 13 letters. As in the hero, the slab's upper edge
 # is the average, and it is also where the page ends.
@@ -7,13 +7,13 @@ import datetime as dt
 from dataclasses import dataclass
 from math import sqrt
 
-from . import fonts, languages, motion
+from . import fonts, motion
 from .canvas import Canvas, fmt, outline
 from .hero import split_ink
 from .letters import letter
 from .theme import COBALT, CYAN, DIM, NIGHT, PAPER
 
-H = 432
+H = 350
 WORD = "CONTRIBUTIONS"
 
 
@@ -32,9 +32,9 @@ class Layout:
     edge: float             # outline around the letters, both sides together
 
 
-# `high` is as tall as a month can be without touching the languages card, whichever month it is
-WIDE = Layout(831, 4.0, 385, 66, 150, 42, 104, 92, 15, 16, 7)
-NARROW = Layout(309, 4.6, 387, 42, 104, 40, 52, 50, 11.5, 12, 3)
+# `high` is as tall as a month can be without touching the total, whichever month it is
+WIDE = Layout(831, 4.0, 302, 66, 170, 42, 98, 92, 15, 16, 7)
+NARROW = Layout(309, 5.5, 302, 42, 178, 42, 84, 64, 11.5, 12, 3)
 
 
 def months(days, n=len(WORD)):
@@ -50,17 +50,13 @@ def months(days, n=len(WORD)):
     return [(f"{k:%b}", totals.get(f"{k:%Y-%m}", 0)) for k in reversed(keys)]
 
 
-def build(live, also, y, scene) -> str:
+def build(live, y, scene) -> str:
     data = months(live["days"])
     total = sum(d["count"] for d in live["days"])
-    big, rest = languages.ranked(live["languages"], also)
-    c = Canvas(H, f"{total:,} contributions in the last twelve months. {languages.describe(big, rest)}".strip(), scene)
+    c = Canvas(H, f"{total:,} contributions in the last year.", scene)
     for cls, lay in (("wide", WIDE), ("narrow", NARROW)):
-        with c.only(cls):
-            with c.group(f'transform="skewY(-{fmt(lay.skew)})"'):
-                _chart(c, data, total, lay, cls, y)
-            if big:
-                languages.card(c, big, rest, cls, y)
+        with c.only(cls), c.group(f'transform="skewY(-{fmt(lay.skew)})"'):
+            _chart(c, data, total, lay, cls, y)
     return c.render()
 
 
@@ -72,12 +68,10 @@ def _chart(c, data, total, lay, cls, y):
     start = motion.hit(y + lay.base - lay.high)
     c.add(split_ink(f"l-{cls}", top, PAPER, COBALT) + split_ink(f"f-{cls}", top, PAPER, NIGHT)
           + split_ink(f"e-{cls}", top, NIGHT, PAPER))
-    # ── The total: a longer number gets smaller, not wider. Its caption sits under it, or beside it on a phone ──
-    figure, room = f"{total:,}", languages.LAYOUTS["wide"].left / 100 * c.narrow_below - 12
-    size = lay.total_size * min(1, room / fonts.measure(figure, "head", lay.total_size))
-    c.text(4, lay.total_y, figure, "head", size, PAPER, extra=outline(NIGHT, 11))
-    note = (7, lay.total_y + 27) if cls == "wide" else (fonts.measure(figure, "head", size) + 15, lay.total_y)
-    c.text(*note, "in the last year", "label", languages.LAYOUTS[cls].text, DIM)
+    c.text(4, lay.total_y, f"{total:,}", "head", lay.total_size, PAPER, extra=outline(NIGHT, 11))
+    beside = fonts.measure(f"{total:,}", "head", lay.total_size) + 16
+    if beside + 104 < lay.units:                             # five figures leave no room for it on a phone
+        c.text(beside, lay.total_y, "in the last year", "label", 15, DIM)
     with c.fluid(u):
         c.add(f'<path fill="{NIGHT}" d="M0 {fmt(top + 26)}L{fmt(u)} {fmt(top - 30)}V{fmt(floor - 20)}L0 {fmt(floor - 20)}Z"/>'
               f'<path fill="{CYAN}" d="M0 {fmt(top - 11)}L{fmt(u)} {fmt(top + 14)}V{fmt(floor - 20)}L0 {fmt(floor - 20)}Z"/>')

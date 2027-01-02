@@ -32,11 +32,20 @@ repo = "MaosterM/sisa"
 summary = "Demand forecasts for food and drink chains, turned into a daily kitchen prep plan."
 made_with = "FastAPI, React"
 
-# ── Languages: the three biggest in your public repos are measured every night ──
-# List the others you know a little here, from any project; up to seven fit. One that
-# makes the top three moves up by itself. Leave the list empty and the line goes away.
-[languages]
-also = ["Java", "PHP", "SQL", "R", "HTML/CSS"]
+# ── Languages and tools ──
+# The five biggest languages in your public repos are measured every night, so they are
+# not listed here. `also` is for the ones you used elsewhere, and `next` for the ones you
+# plan to learn: those are drawn as outlines, and fill in once they are in your public code.
+# Together, about seven names fit.
+[stack]
+also = ["Rust", "Java", "PHP", "SQL", "R"]
+next = ["Go"]
+tools = [                       # one list per line on the page; 3 to 5 lines fit
+  ["React", "Next.js", "Angular", "Tailwind"],
+  ["FastAPI", "Express", "Node", "Tauri"],
+  ["pandas", "Polars", "LightGBM"],
+  ["Kafka", "Flink", "MongoDB", "Docker"],
+]
 
 # ── Ticker tape: these only show when there are fewer than 4 recent releases or merges ──
 [[headlines]]

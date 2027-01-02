@@ -23,7 +23,7 @@ SWAY = [(0, 0), (1.3, 5), (0.4, -6), (-1.1, 3)]      # the same crests a moment 
 FRONT_WAVE = [(0, 446), (13, 428), (24, 458), (37, 432), (50, 460), (62, 430), (74, 456), (87, 424), (100, 452)]
 
 # ── Light from above, as long leaning planes: corners, and how strongly they show ──
-SHAFTS = [([(54, 470), (69, 470), (36, 1320), (11, 1340)], 0.13), ([(82, 470), (88, 470), (70, 1280), (60, 1290)], 0.10),
+SHAFTS = [([(54, 470), (69, 470), (30, 1540), (4, 1560)], 0.13), ([(82, 470), (88, 470), (66, 1480), (56, 1490)], 0.10),
           ([(20, 470), (25, 470), (0, 1180), (0, 980)], 0.08)]
 
 # ── The moon: where its centre sits and how big it is, on wide and narrow screens ──
@@ -32,7 +32,7 @@ MOON = {"wide": ("84%", 134, 146), "narrow": ("80%", 156, 88)}
 # ── The wave that crosses the page when today lands: its jagged front, leaning up to the right ──
 FRONT = [(0, -34), (8, 0), (16, -52), (27, -14), (36, -72), (48, -28), (57, -80), (69, -38), (78, -98), (90, -48), (100, -112)]
 WAVE_TALL = 430             # px from its front to the last sliver behind it
-PAGE_END = {"wide": (5, 64), "narrow": (11, 42)}     # px the page stops short of the last image's edge, left and right
+PAGE_END = {"wide": (5, 64), "narrow": (5, 36)}     # px the page stops short of the last image's edge, left and right
 
 
 def moon_age(day: dt.date) -> float:
@@ -97,7 +97,7 @@ class Scene:
                 # the last graphic ends the page on a slant, so the sea stops short of its lower right corner
                 self._plane(c, FRONT_WAVE + [(100, bottom - 90), (0, bottom - 30)], 'fill="url(#sea)"')
             for corners, strength in SHAFTS:
-                if self._sees(440, 1330, c):
+                if self._sees(440, max(y for _, y in corners), c):
                     self._plane(c, corners, f'fill="{CYAN}" opacity="{strength}"')
 
     # ── In front of everything: the wave, for the moment it takes to pass ──

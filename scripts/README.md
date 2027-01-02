@@ -8,7 +8,8 @@ height is how much happened in it:
 | The big word | a day | `assets/hero.svg` |
 | A project name | a week | `assets/project-*.svg` |
 | CONTRIBUTIONS | a month | `assets/year.svg` |
-| A language | not time: the whole name is one bar, its share of the code in your public repos | `assets/year.svg` |
+| A language with a figure | not time: the whole name is one bar, its share of your public code | `assets/stack.svg` |
+| Other languages, and tools | not a chart: lists from `profile.toml` | `assets/stack.svg` |
 | Ticker tape | not a chart: latest releases and merges | `assets/tape.svg` |
 
 Behind them is one night sea. The page starts at the moon, which shows its real
@@ -23,8 +24,9 @@ every night and after each push that touches `profile.toml` or `scripts/`.
 
 - **The words, or a project:** edit `profile.toml` and push. Adding a
   `[[projects]]` block adds the row, its link and its alt text.
-- **Languages:** the three biggest are measured from your public repos, without
-  forks. The ones you know a little are a list in `profile.toml`.
+- **Languages and tools:** the `[stack]` lists in `profile.toml`. The five biggest
+  languages are measured instead, from your public repos without forks. A planned
+  language is an empty outline until it turns up in that code.
 - **Colours:** `scripts/art/theme.py`. The page paints its own background, so one
   palette serves GitHub's light and dark schemes. Red is kept for one meaning,
   "now": today's tag and the busiest project.
