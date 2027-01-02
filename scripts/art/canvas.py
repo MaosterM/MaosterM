@@ -17,6 +17,11 @@ from . import fonts
 STILL = "@media (prefers-reduced-motion:reduce){.move{display:none}.rest{display:inline}*{animation:none!important}}"
 
 
+def outline(ink, width) -> str:
+    """Attributes for a hard outline around type, drawn under its fill so the letters keep their weight."""
+    return f'stroke="{ink}" stroke-width="{width}" stroke-linejoin="miter" stroke-miterlimit="3" paint-order="stroke"'
+
+
 def fmt(v) -> str:
     """Trim numbers so the SVG stays small (12.50 -> 12.5, 3.0 -> 3); strings pass through."""
     return f"{v:.2f}".rstrip("0").rstrip(".") if isinstance(v, float) else str(v)
@@ -27,8 +32,8 @@ _PLACES = {"class", "transform", "x", "y", "width", "height", "viewBox", "preser
 
 
 class Canvas:
-    def __init__(self, height: int, title: str, back=None, narrow_below: int = 560):
-        """`back` draws the page's background onto this canvas before anything else.
+    def __init__(self, height: int, title: str, scene, narrow_below: int = 560):
+        """`scene` paints the page's background behind everything drawn here, and the passing wave in front.
 
         `narrow_below` is the width in px under which the "narrow" layer takes over. GitHub's
         README column is about 310 on phones, 380 to 650 on tablets and 830 on desktops.
@@ -40,8 +45,8 @@ class Canvas:
         self.open: list[tuple[str, str]] = []                # groups we are currently inside
         self.gaps: list[str] = []                            # holes the foreground leaves in the background
         self.field_ink = "#fff"                              # how strongly the background shows: white is fully
-        if back:
-            back(self)
+        self.scene = scene
+        scene.behind(self)
 
     def add(self, markup: str) -> None:
         self.parts.append(markup)
@@ -84,8 +89,11 @@ class Canvas:
     # ── A hole in the background, made inside the same groups so it tilts, scales and hides with its owner ──
     def clear(self, left, top, width, height, pad=0.0, x="", y="") -> None:
         """Keep the background out of a box. `x` and `y` may place its origin, in any SVG unit."""
-        hole = (f'<rect x="{fmt(left - pad)}" y="{fmt(top - pad)}" width="{fmt(width + 2 * pad)}" '
-                f'height="{fmt(height + 2 * pad)}" rx="{fmt(pad * 0.7)}"/>')
+        self.keep_clear(f'<rect x="{fmt(left - pad)}" y="{fmt(top - pad)}" width="{fmt(width + 2 * pad)}" '
+                        f'height="{fmt(height + 2 * pad)}" rx="{fmt(pad * 0.7)}"/>', x, y)
+
+    def keep_clear(self, hole, x="", y="") -> None:
+        """The same for any shape."""
         if x or y:
             hole = f'<svg x="{fmt(x)}" y="{fmt(y)}" overflow="visible">{hole}</svg>'
         for tag, attrs in reversed(self.open):
@@ -96,6 +104,7 @@ class Canvas:
             self.gaps.append(hole)
 
     def render(self) -> str:
+        self.scene.in_front(self)
         faces = "".join(fonts.font_face(st, frozenset(ch)) for st, ch in sorted(self.chars.items()))
         layers = (".rest,.narrow{display:none}"
                   f"@media (max-width:{self.narrow_below - 1}px){{.wide{{display:none}}.narrow{{display:inline}}}}")

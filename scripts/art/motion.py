@@ -13,6 +13,10 @@
 CYCLE = 18.0        # seconds between replays; the page moves for about 5 of them
 REPLAYS = 10        # after three minutes everything rests, so a forgotten tab costs nothing
 
+# While the page rests, everything that still moves turns on this beat, or on a
+# multiple of it. Movements that share a moment share one redraw.
+BEAT = 0.3
+
 SNAP = ".16 .84 .3 1"       # leaves fast, lands soft
 SETTLE = ".3 0 .3 1"        # from the overshoot back to the pose
 LINEAR = "0 0 1 1"
@@ -86,12 +90,12 @@ def _n(v) -> str:
     return f"{round(v, 4) + 0.0:g}"
 
 
-# ── Shock: sets off from the hero's slab when today lands, then runs down the page ──
-SHOCK_AT, SHOCK_FROM = 3.25, 250    # seconds, and px down the page
-SHOCK_SPEED = 620                   # px per second
-SHOCK_BAND = 150                    # px of field it lights up at once
+# ── Wave: when today lands, it crosses the whole page from top to bottom ──
+WAVE_AT = 3.0               # seconds; its front enters the top of the page
+WAVE_SPEED = 1400           # px per second, so about one second for the page
+WAVE_COVER = 150            # px behind the front where the wave hides everything
 
 
 def hit(y) -> float:
-    """When the shock reaches a point `y` px down the page."""
-    return SHOCK_AT + max(0, y - SHOCK_FROM) / SHOCK_SPEED
+    """When the wave covers a point `y` px down the page. Change things then, and nobody sees the seam."""
+    return WAVE_AT + (y + WAVE_COVER) / WAVE_SPEED

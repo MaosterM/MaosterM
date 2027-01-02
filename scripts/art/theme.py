@@ -1,51 +1,18 @@
-# ── Theme tokens: one blue ink, one paper, one page per GitHub colour scheme ──
-# A single hue carries the whole profile. There is no second accent on purpose:
-# size, position and the cut between slab and page do the work instead.
+# ── Palette: night, water, moonlight ────────────────────────────────────────
+# One hue from nearly black to nearly white. The page paints its own sea, so
+# the same colours serve GitHub's light and dark schemes.
 
-from dataclasses import dataclass
+NIGHT = "#070C34"       # the darkest slabs, and text on white
+COBALT = "#1B3BFF"      # letters on white; the colour people should remember
+CYAN = "#45D4FF"        # the one accent: light on water
+PAPER = "#FFFFFF"       # the brightest slabs, and text on everything dark
+DIM = "#C3D8FF"         # secondary text on water and night
+SHADE = "#3A4A9C"       # secondary text on white
 
-
-@dataclass(frozen=True)
-class Theme:
-    name: str      # "dark" or "light", used in file names
-    page: str      # GitHub's own background; never drawn, only used to check contrast
-    ink: str       # text on the page
-    dim: str       # secondary text on the page
-    blue: str      # the ink: slabs, and letters that stand on the page
-    deep: str      # the same blue, sunk into the page: the sliver behind a slab
-    haze: str      # the ASCII field; brighter than deep because its strokes are thin
-    flare: str     # the field where the shock passes
-    paper: str     # letters and text on a slab
-    soft: str      # secondary text on a slab
-
-
-DARK = Theme(
-    name="dark",
-    page="#0D1117",
-    ink="#F2F5FF",
-    dim="#93A1D6",
-    blue="#2B4CFF",
-    deep="#17257A",
-    haze="#2035AC",
-    flare="#8FA3FF",
-    paper="#FFFFFF",
-    soft="#DEE5FF",
-)
-
-LIGHT = Theme(
-    name="light",
-    page="#FFFFFF",
-    ink="#0B1440",
-    dim="#4C5A94",
-    blue="#1F3FF0",
-    deep="#C5D0FF",
-    haze="#AEBDFF",
-    flare="#1F3FF0",
-    paper="#FFFFFF",
-    soft="#DCE3FF",
-)
-
-THEMES = (DARK, LIGHT)
+# ── The sea, by depth: px down the page -> colour ──
+# A night sky, brightest just under the surface, then darker all the way down.
+SEA = [(0, "#0A1154"), (260, "#1228BE"), (455, "#1C55FF"), (505, "#2B83FF"), (640, "#1B46F2"),
+       (900, "#122BBB"), (1150, "#0B1B80"), (1330, "#080F4A")]
 
 
 def contrast(a: str, b: str) -> float:

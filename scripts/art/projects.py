@@ -1,8 +1,9 @@
 # ── Project rows: a menu where every name is its own chart ──────────────────
-# One letter per week, tallest in the busiest. The project with the most
-# commits this month is the selected one: it gets the slab, and the slab's
-# edge keeps wobbling like a cursor that is waiting for you. Each row is a
-# separate image, because in a README that is what makes it a separate link.
+# One letter per week, tallest in the busiest. Every row is its own slightly
+# crooked slab. The project with the most commits this month is the selected
+# one: its slab is white, and the edge keeps wobbling like a cursor that is
+# waiting for you. Each row is a separate image, because in a README that is
+# what makes it a separate link.
 
 from dataclasses import dataclass
 from math import sqrt
@@ -10,119 +11,137 @@ from math import sqrt
 from . import fonts, motion
 from .canvas import Canvas, fmt
 from .letters import letter
+from .theme import COBALT, CYAN, DIM, NIGHT, PAPER, SHADE
 
 H = 150
-SKEW = 2.2
-LEFT = 14                   # room between the slab's edge and the text
+SELECTED_LABEL = "Busiest this month"      # says why one row is highlighted; keep it true to selected()
+
+# ── How each row in turn is cut: its tilt in degrees, and how far each corner strays (percent, px) ──
+# TODO(human): optional. This is how crooked the menu feels. Corners run clockwise from the top left.
+CUTS = [(-2.1, ((0.4, 3), (99.4, -3), (98.2, 3), (1.3, -2))),
+        (1.3, ((1.5, -3), (98.6, 4), (99.8, -3), (0.2, 4))),
+        (-1.7, ((0.2, -2), (99.0, 2), (99.9, 5), (1.0, -4)))]
 
 
 @dataclass(frozen=True)
 class Layout:
+    slab: float             # height of the slab
+    left: float             # room between the slab's edge and the text
     pitch: float            # px from one letter to the next
-    base: float             # baseline of the name
+    base: float             # everything below is measured from the slab's upper edge
     low: float
     high: float
-    text_x: float           # summary column
+    text_x: float
     text_y: float
     text_size: float
     leading: float
     measure: float          # width the summary wraps to
-    slab: float             # upper edge of the slab, clear of the tallest letter
 
 
-WIDE = Layout(37, 131, 42, 88, 336, 80, 16.5, 22.5, 300, 35)
-NARROW = Layout(34, 77, 37, 58, 14, 102, 14.5, 18, 288, 11)
-
-
-SELECTED_LABEL = "Busiest this month"      # says why one row is highlighted; keep it true to selected()
+WIDE = Layout(108, 22, 36.5, 95, 42, 84, 340, 44, 16.5, 22, 290)
+NARROW = Layout(130, 14, 34, 61, 35, 52, 14, 83, 14.5, 18, 288)
 
 
 def selected(projects, repos):
-    """The slug of the row that gets the slab (None when there is no data to choose by)."""
+    """The slug of the row that gets the white slab (None when there is no data to choose by)."""
     weeks = {p["slug"]: (repos.get(p["repo"]) or {}).get("weeks") or [] for p in projects}
     # The most commits in the last four weeks. Change the rule and SELECTED_LABEL together.
     recent = {slug: sum(w[-4:]) for slug, w in weeks.items()}
     return max(recent, key=recent.get) if any(recent.values()) else None
 
 
-def build(theme, project, live, is_selected, y=0, back=None) -> str:
+def build(project, live, is_selected, order, y, scene) -> str:
     name = project["ticker"].upper()
     weeks = (live or {}).get("weeks") or []
-    c = Canvas(H, f"{project['ticker']}: {project['summary']}", back, narrow_below=int(WIDE.text_x + WIDE.measure) + 4)
+    tilt, corners = CUTS[order % len(CUTS)]
+    c = Canvas(H, f"{project['ticker']}: {project['summary']}", scene, narrow_below=int(WIDE.text_x + WIDE.measure) + 10)
     for cls, lay in (("wide", WIDE), ("narrow", NARROW)):
-        with c.only(cls), c.group(f'transform="skewY(-{fmt(SKEW)})"'):
-            if is_selected:
-                _slab(c, theme, lay)
-            _name(c, theme, name, weeks, lay, is_selected, y)
-            _words(c, theme, project, live or {}, len(name), lay, cls, is_selected)
+        # the slab tilts around the middle of the image, however wide GitHub makes it
+        pose = f"transform:translateY({fmt((H - lay.slab) / 2)}px) skewY({tilt}deg);transform-origin:50% 0"
+        with c.only(cls), c.group(f'style="{pose}"'):
+            _slab(c, lay, corners, is_selected)
+            _name(c, name, weeks, lay, is_selected, y)
+            _words(c, project, live or {}, len(name), lay, cls, is_selected)
     return c.render()
 
 
-# ── Slab: three hand-cut poses, held for a few frames each ──
-def _slab(c, theme, lay):
-    top, floor, u = lay.slab, 149, 831
+# ── Slab: a sheet with four corners that are all slightly wrong ──
+def _slab(c, lay, corners, is_selected):
+    edges = ((0, 0), (0, 0), (0, lay.slab), (0, lay.slab))
 
-    def pose(a, b, d, e):
-        return f"M0 {fmt(top + a)}L{u} {fmt(top + b)}V{floor + d}L0 {floor + e}Z"
+    def cut(*nudges):
+        points = [(x + dx, edge[1] + dy + ny) for (x, dy), edge, (dx, ny) in zip(corners, edges, nudges)]
+        return "M" + "L".join(f"{fmt(float(x))} {fmt(float(py))}" for x, py in points) + "Z"
 
-    blue = [pose(0, 0, 0, 0), pose(3, -3, -4, 1), pose(-2, 4, 2, -4)]
-    deep = [pose(8, -9, -12, 9), pose(-6, 7, 9, -8), pose(6, -5, 8, 6)]
-    with c.fluid(u):
-        for fill, shapes, seconds in ((theme.deep, deep, 0.4), (theme.blue, blue, 0.5)):
+    still = ((0, 0),) * 4
+    with c.fluid(100):
+        if not is_selected:
+            c.add(f'<path fill="{COBALT}" d="{cut((0.5, 6), (0.5, -5), (0.9, 7), (-1.0, -6))}"/>'
+                  f'<path fill="{NIGHT}" d="{cut(*still)}"/>')
+            return
+        # three hand-cut poses, held for a few frames each; the sheet underneath keeps different time
+        under = [cut((0.7, 9), (0.6, -7), (-0.4, 9), (-0.2, -3)), cut((-0.1, -5), (0.9, 6), (0.3, -4), (-0.9, 7)),
+                 cut((0.3, 6), (-0.5, -6), (0.1, 8), (-0.7, 5))]
+        over = [cut(*still), cut((0.2, 2), (-0.3, -3), (0.1, -3), (-0.2, 2)), cut((-0.2, -2), (0.1, 3), (-0.3, 2), (0.2, -3))]
+        for fill, shapes, seconds in ((CYAN, under, motion.BEAT), (PAPER, over, motion.BEAT * 2)):
             c.add(f'<path class="rest" fill="{fill}" d="{shapes[0]}"/>'
                   f'<path class="move" fill="{fill}" d="{shapes[0]}">{motion.flipbook("d", shapes, seconds)}</path>')
 
 
-# ── Name: last week's shape first, then this week's, when the shock from the hero arrives ──
-def _name(c, theme, name, weeks, lay, is_selected, y):
+# ── Name: last week's shape first, then this week's, set while the wave covers it ──
+def _name(c, name, weeks, lay, is_selected, y):
     n = len(name)
     shown = ([0] * (n + 1) + weeks)[-(n + 1):] if weeks else [0] * (n + 1)
     peak = max(1, *shown)
-    room = (WIDE.text_x - 2 * LEFT) if lay is WIDE else lay.measure
+    room = (WIDE.text_x - 1.6 * lay.left) if lay is WIDE else lay.measure
     pitch = min(lay.pitch, room / n)                     # long names get narrower letters, not an overlap
 
     def d(i, count, digits=1):
         h = lay.low + (lay.high - lay.low) * sqrt(count / peak)
-        return letter(name[i], pitch * 0.93, h, LEFT + i * pitch, lay.base, digits)
+        return letter(name[i], pitch * 0.93, h, lay.left + i * pitch, lay.base, digits)
 
-    with c.group(f'fill="{theme.paper if is_selected else theme.blue}"'):
+    with c.group(f'fill="{COBALT if is_selected else PAPER}"'):
         for i in range(n):
             now, before = d(i, shown[i + 1]), d(i, shown[i])
-            c.add(f'<path class="rest" d="{now}"/>')
-            tall = lay.low + (lay.high - lay.low) * sqrt(shown[i + 1] / peak)
-            c.clear(LEFT + i * pitch, lay.base - tall, pitch, tall, pad=7)
-            at = motion.hit(y + lay.base - lay.high) + i * 0.02
+            at = motion.hit(y + H / 2) + i * 0.02
             frames = [(motion.DROP, now, ""), (motion.DROP + 0.25, before, motion.SNAP), (at, before, ""),
                       (at + 0.22, now, motion.SNAP)]
-            c.add(f'<path class="move" d="{now}">{motion.animate("d", frames)}</path>')
+            c.add(f'<path class="rest" d="{now}"/><path class="move" d="{now}">{motion.animate("d", frames)}</path>')
 
 
 # ── Words: what it does, then the figures, quieter ──
-def _words(c, theme, project, live, weeks, lay, cls, is_selected):
-    ink, dim = (theme.paper, theme.soft) if is_selected else (theme.ink, theme.dim)
+def _words(c, project, live, weeks, lay, cls, is_selected):
+    ink, quiet = (NIGHT, SHADE) if is_selected else (PAPER, DIM)
     lines = fonts.wrap_even(project["summary"], "body", lay.text_size, lay.measure)
     limit = 3 if cls == "wide" else 2
     if len(lines) > limit:
         print(f"  note: {project['slug']} summary needs {len(lines)} lines on {cls} screens; trim it to {limit}")
+    top = lay.text_y + (3 - min(len(lines), 3)) * lay.leading / 2 if cls == "wide" else lay.text_y
     for i, line in enumerate(lines[:limit]):
-        c.text(lay.text_x, lay.text_y + i * lay.leading, line, "body", lay.text_size, ink)
+        c.text(lay.text_x, top + i * lay.leading, line, "body", lay.text_size, ink, clear=False)
 
     stars = live.get("stars") or 0
     facts = [project["made_with"]]
     if live.get("weeks"):
-        total = sum(live["weeks"][-weeks:])
-        facts.append(f"{total} commits in {weeks} weeks")
+        facts.append(f"{sum(live['weeks'][-weeks:])} commits in {weeks} weeks")
     if cls == "narrow":
-        c.text(lay.text_x, lay.text_y + min(len(lines), limit) * lay.leading + 1, ", ".join(facts), "label", 13.5, dim)
+        c.text(lay.text_x, lay.text_y + min(len(lines), limit) * lay.leading + 2, ", ".join(facts), "label", 13.5, quiet,
+               clear=False)
         return
-    if is_selected:
-        facts.insert(0, SELECTED_LABEL)
-    elif stars:
+    if stars and not is_selected:
         facts.append(f"{stars} stars" if stars > 1 else "1 star")
     # the right-hand column needs a full-width README; below that the letters carry the story alone
     with c.group('class="facts"'):
-        for i, fact in enumerate(facts):
-            tag = is_selected and i == 0
-            c.text("98.5%", lay.text_y + i * lay.leading, fact, "strong" if tag else "label", 15.5,
-                   ink if tag else dim, anchor="end")
+        if is_selected:
+            _tag(c, SELECTED_LABEL, lay.text_y - 4)
+        for i, fact in enumerate(facts, start=1 if is_selected else 0):
+            c.text("96.5%", lay.text_y + i * lay.leading, fact, "label", 15.5, quiet, anchor="end", clear=False)
     c.style("@media (max-width:779px){.facts{display:none}}")
+
+
+def _tag(c, label, y):
+    """A small label stuck on by hand."""
+    width = fonts.measure(label, "strong", 15)
+    with c.group(f'x="96.5%" y="{fmt(y)}" overflow="visible"', tag="svg"), c.group('transform="rotate(-2.5)"'):
+        c.add(f'<path fill="{NIGHT}" d="M{fmt(-width - 12)} -15L10 -17L8 9L{fmt(-width - 10)} 7Z"/>')
+        c.text(0, 0, label, "strong", 15, CYAN, anchor="end", clear=False)

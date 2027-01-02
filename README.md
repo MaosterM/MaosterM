@@ -1,11 +1,11 @@
 <!-- ART:START drawn by scripts/build.py from profile.toml, so edits in here are overwritten -->
 <p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-dark.svg"><img alt="I build tools for markets. Contributions on each of the last 7 days: 28, 26, 8, 7, 9, 0, 0." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero-light.svg" width="100%" height="430" align="top"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/tape-dark.svg"><img alt="Latest: Bursakit replace recorded Yahoo data with a made-up company; Bursakit skip months Bank Negara has no rates for; Quant add the page frame, navigation and themes; Bursakit v0.1.3 released; Quant add the Angular client; Quant add two-factor login." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/tape-light.svg" width="100%" height="70" align="top"></picture>
-<a href="https://github.com/MaosterM/bursakit"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-bursakit-dark.svg"><img alt="Bursakit: Bursa Malaysia prices, the OPR and ringgit rates as pandas DataFrames, cached locally." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-bursakit-light.svg" width="100%" height="150" align="top"></picture></a>
-<a href="https://github.com/MaosterM/financial-datascience-dashboard"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-quant-dark.svg"><img alt="Quant: Portfolio optimisation and dashboards, moving to live stocks, FX and crypto." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-quant-light.svg" width="100%" height="150" align="top"></picture></a>
-<a href="https://github.com/MaosterM/sisa"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-sisa-dark.svg"><img alt="Sisa: Demand forecasts for food and drink chains, turned into a daily kitchen prep plan." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-sisa-light.svg" width="100%" height="150" align="top"></picture></a>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/year-dark.svg"><img alt="742 contributions in the last twelve months, mostly Python, TypeScript and JavaScript." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/year-light.svg" width="100%" height="372" align="top"></picture>
+<picture><img alt="I build tools for markets. Contributions on each of the last 7 days: 26, 8, 7, 9, 0, 0, 9." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/hero.svg" width="100%" height="430" align="top"></picture>
+<picture><img alt="Latest: Bursakit replace recorded Yahoo data with a made-up company; Bursakit skip months Bank Negara has no rates for; Quant add the page frame, navigation and themes; Bursakit v0.1.3 released; Quant add the Angular client; Quant add two-factor login." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/tape.svg" width="100%" height="70" align="top"></picture>
+<a href="https://github.com/MaosterM/bursakit"><picture><img alt="Bursakit: Bursa Malaysia prices, the OPR and ringgit rates as pandas DataFrames, cached locally." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-bursakit.svg" width="100%" height="150" align="top"></picture></a>
+<a href="https://github.com/MaosterM/financial-datascience-dashboard"><picture><img alt="Quant: Portfolio optimisation and dashboards, moving to live stocks, FX and crypto." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-quant.svg" width="100%" height="150" align="top"></picture></a>
+<a href="https://github.com/MaosterM/sisa"><picture><img alt="Sisa: Demand forecasts for food and drink chains, turned into a daily kitchen prep plan." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-sisa.svg" width="100%" height="150" align="top"></picture></a>
+<picture><img alt="751 contributions in the last twelve months. Mostly Python, TypeScript and JavaScript." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/year.svg" width="100%" height="376" align="top"></picture>
 </p>
 <!-- ART:END -->
 
@@ -24,7 +24,7 @@
 
 </details>
 
-<sub>Every word up there is a chart, and so is the background, with one column of characters per day. <a href="scripts/build.py">This script</a> redraws them each night from my GitHub activity.</sub>
+<sub>Every word up there is a chart, and the characters in the water are one too, with a column for each day. <a href="scripts/build.py">This script</a> redraws it all each night from my GitHub activity, under that night's moon.</sub>
 
 <!-- CONTACT: fill in, then delete this line and the closing arrow below
 <samp><a href="https://YOUR-PORTFOLIO-URL">portfolio</a>, <a href="https://www.linkedin.com/in/YOUR-HANDLE">linkedin</a>, <a href="mailto:YOU@EXAMPLE.COM">email</a></samp>

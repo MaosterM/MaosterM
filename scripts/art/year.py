@@ -1,16 +1,19 @@
 # ── Year: the total, and a word with one letter per month ───────────────────
 # GitHub's yearly calendar touches 13 months: the same month last year through
-# this one. CONTRIBUTIONS has 13 letters.
+# this one. CONTRIBUTIONS has 13 letters. As in the hero, the slab's upper edge
+# is the average, and it is also where the page ends.
 
 import datetime as dt
 from dataclasses import dataclass
 from math import sqrt
 
 from . import motion
-from .canvas import Canvas, fmt
+from .canvas import Canvas, fmt, outline
+from .hero import split_ink
 from .letters import letter
+from .theme import COBALT, CYAN, NIGHT, PAPER, SHADE
 
-H = 372
+H = 376
 WORD = "CONTRIBUTIONS"
 
 
@@ -21,18 +24,20 @@ class Layout:
     base: float
     low: float
     high: float
+    band: float             # slab below the baseline
     total_y: float
     total_size: float
     month: float            # size of the month labels
     figure: float
+    edge: float             # outline around the letters, both sides together
 
 
-WIDE = Layout(831, 4.0, 328, 66, 190, 100, 92, 15, 16)
-NARROW = Layout(309, 5.5, 320, 42, 200, 86, 64, 11.5, 12)
+WIDE = Layout(831, 4.0, 306, 66, 180, 64, 100, 92, 15, 16, 7)
+NARROW = Layout(309, 5.5, 322, 42, 196, 42, 86, 64, 11.5, 12, 3)
 
 
 def months(days, n=len(WORD)):
-    """[(first letter-ready label, contributions)] for the last n calendar months, this one included."""
+    """[(short name, contributions)] for the last n calendar months, this one included."""
     totals = {}
     for d in days:
         totals[d["date"][:7]] = totals.get(d["date"][:7], 0) + d["count"]
@@ -44,19 +49,15 @@ def months(days, n=len(WORD)):
     return [(f"{k:%b}", totals.get(f"{k:%Y-%m}", 0)) for k in reversed(keys)]
 
 
-def build(theme, live, y=0, back=None) -> str:
+def build(live, y, scene) -> str:
     data = months(live["days"])
     total = sum(d["count"] for d in live["days"])
     langs = [name for name, _ in live["languages"][:3]]
-    c = Canvas(H, f"{total:,} contributions in the last twelve months" + (f", mostly {_list(langs)}." if langs else "."), back)
+    mostly = f"Mostly {_list(langs)}." if langs else ""
+    c = Canvas(H, f"{total:,} contributions in the last twelve months. {mostly}".strip(), scene)
     for cls, lay in (("wide", WIDE), ("narrow", NARROW)):
         with c.only(cls), c.group(f'transform="skewY(-{fmt(lay.skew)})"'):
-            c.text(4, lay.total_y, f"{total:,}", "head", lay.total_size, theme.ink)
-            start = motion.hit(y + lay.base - lay.high)
-            _word(c, theme, data, lay, start)
-            _axis(c, theme, data, lay, cls, start)
-            if langs and cls == "wide":
-                c.text("99.5%", lay.base + 54, f"Mostly {_list(langs)}.", "label", 15, theme.dim, anchor="end")
+            _chart(c, data, total, mostly if cls == "wide" else "", lay, cls, y)
     return c.render()
 
 
@@ -64,46 +65,55 @@ def _list(names):
     return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
 
 
-# ── Letters rise month by month, oldest first, so the year is drawn in the order it happened ──
-def _word(c, theme, data, lay, start):
+def _chart(c, data, total, mostly, lay, cls, y):
     n = len(WORD)
-    col = lay.units / n
     peak = max(1, *(v for _, v in data))
+    heights = [lay.low + (lay.high - lay.low) * sqrt(v / peak) for _, v in data]
+    top, floor, u = lay.base - sum(heights) / n, lay.base + lay.band, lay.units
+    start = motion.hit(y + lay.base - lay.high)
+    c.add(split_ink(f"l-{cls}", top, PAPER, COBALT) + split_ink(f"f-{cls}", top, PAPER, NIGHT)
+          + split_ink(f"e-{cls}", top, NIGHT, PAPER))
+    c.text(4, lay.total_y, f"{total:,}", "head", lay.total_size, PAPER, extra=outline(NIGHT, 11))
+    with c.fluid(u):
+        c.add(f'<path fill="{NIGHT}" d="M0 {fmt(top + 26)}L{fmt(u)} {fmt(top - 30)}V{fmt(floor - 20)}L0 {fmt(floor - 20)}Z"/>'
+              f'<path fill="{CYAN}" d="M0 {fmt(top - 11)}L{fmt(u)} {fmt(top + 14)}V{fmt(floor - 20)}L0 {fmt(floor - 20)}Z"/>')
+    c.add(f'<rect y="{fmt(top)}" width="100%" height="{fmt(floor - top)}" fill="{PAPER}"/>')
 
-    def d(i, count, over=0, digits=1):
-        h = lay.low + (lay.high - lay.low) * sqrt(count / peak)
-        return letter(WORD[i], col * 0.92, h + over, (i + 0.04) * col, lay.base, digits)
+    # ── Letters rise month by month, oldest first, so the year is drawn in the order it happened ──
+    col = u / n
 
-    with c.fluid(lay.units, f'fill="{theme.blue}"'):
-        for i in range(n):
-            count = data[i][1]
-            pose, flat = d(i, count), d(i, 0)
-            c.add(f'<path class="rest" d="{pose}"/>')
-            at = start + i * 0.05
-            tall = lay.low + (lay.high - lay.low) * sqrt(count / peak)
-            c.clear(i * col, lay.base - tall, col, tall, pad=6)
+    def d(i, h, digits=1):
+        return letter(WORD[i], col * 0.92, h, (i + 0.04) * col, lay.base, digits)
+
+    with c.fluid(u, f'fill="url(#l-{cls})" {outline(f"url(#e-{cls})", lay.edge)}'):
+        for i, h in enumerate(heights):
+            pose, flat, at = d(i, h), d(i, lay.low), start + i * 0.05
+            c.clear(i * col, lay.base - h, col, h, pad=6)
             frames = [(motion.DROP, pose, ""), (motion.DROP + 0.25, flat, motion.SNAP), (at, flat, ""),
-                      (at + 0.2, d(i, count, 8, 0), motion.SNAP), (at + 0.36, pose, motion.SETTLE)]
-            c.add(f'<path class="move" d="{pose}">{motion.animate("d", frames) if count else ""}</path>')
+                      (at + 0.2, d(i, h + 9, 0), motion.SNAP), (at + 0.36, pose, motion.SETTLE)]
+            c.add(f'<path class="rest" d="{pose}"/>'
+                  f'<path class="move" d="{pose}">{motion.animate("d", frames) if data[i][1] else ""}</path>')
+    _labels(c, data, heights, top, peak, lay, cls, start + n * 0.05 + 0.3)
+    if mostly:
+        c.text("99.5%", lay.base + 52, mostly, "label", 15, SHADE, anchor="end", clear=False)
 
 
-def _axis(c, theme, data, lay, cls, start):
-    n = len(WORD)
-    peak = max(1, *(v for _, v in data))
-    c.add(f'<rect y="{fmt(lay.base + 7)}" width="100%" height="2" fill="{theme.blue}"/>')
-    shown = start + n * 0.05 + 0.3
+def _labels(c, data, heights, top, peak, lay, cls, back):
+    n = len(data)
     crowded = cls == "narrow" and peak >= 1000               # four figures don't fit side by side on a phone
-    for i, (label, count) in enumerate(data):
-        x = f"{(i + 0.5) / n * 100:.2f}%"
-        now = i == n - 1
-        text = label[0] if cls == "narrow" else label        # J F M on a phone, Jan Feb Mar on a desktop
-        c.text(x, lay.base + 28, text, "strong" if now else "label", lay.month, theme.ink if now else theme.dim,
-               anchor="middle")
-        if count and (not crowded or now or count == peak):
-            y = lay.base - lay.low - (lay.high - lay.low) * sqrt(count / peak) - 8
-            for state in ("move", "rest"):
-                with c.group(f'class="{state}"'):
-                    if state == "move":
-                        c.add(motion.animate("opacity", [(motion.DROP - 0.1, 1, ""), (motion.DROP, 0, motion.LINEAR),
-                                                         (shown, 0, ""), (shown + 0.15, 1, motion.SNAP)]))
-                    c.text(x, y, f"{count:,}", "strong", lay.figure, theme.ink, anchor="middle")
+    for i, (name, count) in enumerate(data):
+        x, now = f"{(i + 0.5) / n * 100:.2f}%", i == n - 1
+        text = name[0] if cls == "narrow" else name          # J F M on a phone, Jan Feb Mar on a desktop
+        c.text(x, lay.base + 24, text, "strong" if now else "label", lay.month, COBALT if now else NIGHT,
+               anchor="middle", clear=False)
+        if not count or (crowded and not now and count != peak):
+            continue
+        y = lay.base - heights[i] - 8
+        if y - lay.figure < top < y + 4:                     # never let the slab's edge run through a figure
+            y = top - 6
+        for state in ("move", "rest"):
+            with c.group(f'class="{state}" fill="url(#f-{cls})" {outline(f"url(#e-{cls})", 5)}'):
+                if state == "move":
+                    c.add(motion.animate("opacity", [(motion.DROP - 0.1, 1, ""), (motion.DROP, 0, motion.LINEAR),
+                                                     (back, 0, ""), (back + 0.15, 1, motion.SNAP)]))
+                c.text(x, y, f"{count:,}", "strong", lay.figure, anchor="middle")

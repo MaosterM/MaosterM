@@ -5,13 +5,16 @@ height is how much happened in it:
 
 | Graphic | One letter is | File |
 | --- | --- | --- |
-| The big word | a day | `assets/hero-*.svg` |
-| A project name | a week | `assets/project-*-*.svg` |
-| CONTRIBUTIONS | a month | `assets/year-*.svg` |
-| Ticker tape | not a chart: latest releases and merges | `assets/tape-*.svg` |
-| Background | a column of characters is a day, denser when busy | behind all of them |
+| The big word | a day | `assets/hero.svg` |
+| A project name | a week | `assets/project-*.svg` |
+| CONTRIBUTIONS | a month | `assets/year.svg` |
+| Ticker tape | not a chart: latest releases and merges | `assets/tape.svg` |
 
-`scripts/build.py` draws them all from `profile.toml` (the words) and GitHub's
+Behind them is one night sea. The page starts at the moon, which shows its real
+phase each night, and sinks as you scroll. The characters drifting in the water
+are a chart too: a column is a day, denser when busy.
+
+`scripts/build.py` draws it all from `profile.toml` (the words) and GitHub's
 API (the numbers), then updates `README.md`. The Market data workflow runs it
 every night and after each push that touches `profile.toml` or `scripts/`.
 
@@ -19,10 +22,10 @@ every night and after each push that touches `profile.toml` or `scripts/`.
 
 - **The words, or a project:** edit `profile.toml` and push. Adding a
   `[[projects]]` block adds the row, its link and its alt text.
-- **Colours:** `scripts/art/theme.py`. There is one blue per colour scheme;
-  `haze` is how strong the background is.
-- **Timing:** `scripts/art/motion.py` for the shared clock, and the constants at
-  the top of `scripts/art/hero.py` for the day change.
+- **Colours:** `scripts/art/theme.py`. The page paints its own background, so one
+  palette serves GitHub's light and dark schemes.
+- **The sea, the moon, the wave:** `scripts/art/scene.py`.
+- **Timing:** `scripts/art/motion.py`.
 
 ## Run it
 
@@ -43,26 +46,24 @@ with read-only access as a repository secret named `PROFILE_TOKEN`.
 - **`canvas.py`** gives each SVG a fixed height, full width and no `viewBox`.
   Text is therefore the same size on a phone and a desktop, and a second layout
   takes over on narrow screens.
-- **`field.py`** draws the ASCII background. GitHub cannot layer images, so each
-  one draws its own window onto a single field, and stacked they join up.
-  `Canvas.clear` keeps the characters away from letters and text.
+- **`scene.py`** is the sea. GitHub cannot layer images, so each one paints its
+  own window onto a single picture, and stacked they join up.
 - **Motion** is SVG's own `<animate>` and `<set>`, because GitHub allows no
-  scripts. All graphics share an 18 second cycle. When today lands in the big
-  word, a shock runs down the background and every chart changes as it is hit.
-  After ten cycles the page rests. With "reduce motion" on, it never moves.
+  scripts. All graphics share an 18 second cycle. The big word flips through the
+  past week, holds on yesterday, and then a wave crosses the whole page; what
+  changes, changes while the wave covers it. At rest only the water moves.
+  After ten cycles everything stops. With "reduce motion" on, it never moves.
 - **Cost** is easy to get wrong: Chrome redraws an image on every frame while an
   `<animate>` in it is active, even one that is holding still. So `motion.py`
   writes one short `<animate>` per movement, and nothing for the holds.
-- **Themes** use `<picture>` with a colour-scheme rule and nothing else. For
-  visitors who picked a theme by hand, GitHub rewrites those rules, which would
-  drop a width condition.
 
 ## Credits
 
 - Typeface: [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font
   License (`scripts/fonts/OFL.txt`). Subsets are embedded in each SVG.
-- Layout ideas: [terkelg](https://github.com/terkelg/terkelg) for the fluid,
-  borderless SVGs, and [mizorewww](https://github.com/mizorewww/mizorewww) for
-  the quiet text.
-- The motion takes its rhythm from role-playing game menus: hold, cut, settle.
-  All code, shapes and lettering here are original; nothing is taken from a game.
+- Layout ideas: [terkelg](https://github.com/terkelg/terkelg) for the fluid
+  SVGs, and [mizorewww](https://github.com/mizorewww/mizorewww) for the quiet text.
+- The mood comes from the menus of Persona 3 Reload (night, water, depth) and
+  Persona 5 (hard planes, crooked slabs, one sweeping cut). Everything here is
+  drawn from scratch: no art, lettering, characters or logos from either game.
+  This is a personal page, not affiliated with Atlus or Sega.

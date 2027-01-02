@@ -7,7 +7,7 @@ login = "MaosterM"
 [hero]
 line = "I build tools for"
 word = "Markets"                # letters A to Z only; 5 to 8 of them fit best
-note = "Each letter is a day. Taller means busier."
+note = "Each letter is a day, under tonight's moon."
 
 # ── Project rows, in page order. Each letter of the ticker is one week ──
 # The row with the most commits in the last four weeks is highlighted.
