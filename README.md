@@ -5,7 +5,7 @@
 <a href="https://github.com/MaosterM/bursakit"><picture><img alt="Bursakit: Bursa Malaysia prices, the OPR and ringgit rates as pandas DataFrames, cached locally." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-bursakit.svg" width="100%" height="150" align="top"></picture></a>
 <a href="https://github.com/MaosterM/financial-datascience-dashboard"><picture><img alt="Quant: Portfolio optimisation and dashboards, moving to live stocks, FX and crypto." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-quant.svg" width="100%" height="150" align="top"></picture></a>
 <a href="https://github.com/MaosterM/sisa"><picture><img alt="Sisa: Demand forecasts for food and drink chains, turned into a daily kitchen prep plan." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/project-sisa.svg" width="100%" height="150" align="top"></picture></a>
-<picture><img alt="752 contributions in the last twelve months. Mostly Python, TypeScript and JavaScript." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/year.svg" width="100%" height="376" align="top"></picture>
+<picture><img alt="752 contributions in the last twelve months. Languages in my public repos: Python 53%, TypeScript 36%, JavaScript 7%. I also know some Java, PHP, SQL, R and HTML/CSS." src="https://raw.githubusercontent.com/MaosterM/MaosterM/main/assets/year.svg" width="100%" height="432" align="top"></picture>
 </p>
 <!-- ART:END -->
 

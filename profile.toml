@@ -32,6 +32,12 @@ repo = "MaosterM/sisa"
 summary = "Demand forecasts for food and drink chains, turned into a daily kitchen prep plan."
 made_with = "FastAPI, React"
 
+# ── Languages: the three biggest in your public repos are measured every night ──
+# List the others you know a little here, from any project; up to seven fit. One that
+# makes the top three moves up by itself. Leave the list empty and the line goes away.
+[languages]
+also = ["Java", "PHP", "SQL", "R", "HTML/CSS"]
+
 # ── Ticker tape: these only show when there are fewer than 4 recent releases or merges ──
 [[headlines]]
 ticker = "Bursakit"

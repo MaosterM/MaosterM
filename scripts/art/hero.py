@@ -11,7 +11,7 @@ from math import sqrt
 from . import motion
 from .canvas import Canvas, fmt, outline
 from .letters import letter
-from .theme import COBALT, CYAN, DIM, NIGHT, PAPER
+from .theme import COBALT, CYAN, DIM, NIGHT, PAPER, RED
 
 H = 430
 STEPS = 6                       # day changes shown before the chart rests on today
@@ -154,7 +154,7 @@ def _dates(c, shown, n, lay, cls, state, moving):
     first = len(shown) - n
     for on_tag in (False, True):                         # the strip is drawn twice: dark on the slab, white on the tag
         if on_tag:
-            c.add(f'<rect {place} fill="{COBALT}"/>')
+            c.add(f'<rect {place} fill="{RED}"/>')
         attrs = f'fill="{PAPER}" clip-path="url(#{clip})"' if on_tag else f'fill="{NIGHT}"'
         with c.group(attrs), c.group('x="0%" overflow="visible"', tag="svg"):
             if moving:
@@ -185,7 +185,7 @@ def _stamp(c, day, col, lay, y, stacked):
             c.add(motion.animate("transform", [(lands - 0.02, "1", ""), (lands, "2.1", motion.LINEAR),
                                                (lands + 0.13, ".9", motion.SNAP), (lands + 0.26, "1", motion.SETTLE)], kind="scale"))
             c.add(f'<rect x="{fmt(-col / 2)}%" y="{fmt(lay.base + 5 - middle)}" width="{fmt(col)}%" '
-                  f'height="{fmt(lay.band - 4)}" fill="{COBALT}"/>')
+                  f'height="{fmt(lay.band - 4)}" fill="{RED}"/>')
             for k, part in enumerate(_labels(day, stacked)):
                 c.text(0, y + k * 17 - middle, part, "strong", 15, PAPER, anchor="middle", clear=False)
 

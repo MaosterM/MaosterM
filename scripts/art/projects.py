@@ -11,16 +11,18 @@ from math import sqrt
 from . import fonts, motion
 from .canvas import Canvas, fmt
 from .letters import letter
-from .theme import COBALT, CYAN, DIM, NIGHT, PAPER, SHADE
+from .theme import COBALT, CYAN, DIM, NIGHT, PAPER, RED, SHADE
 
 H = 150
 SELECTED_LABEL = "Busiest this month"      # says why one row is highlighted; keep it true to selected()
 
 # ── How each row in turn is cut: its tilt in degrees, and how far each corner strays (percent, px) ──
-# TODO(human): optional. This is how crooked the menu feels. Corners run clockwise from the top left.
-CUTS = [(-2.1, ((0.4, 3), (99.4, -3), (98.2, 3), (1.3, -2))),
-        (1.3, ((1.5, -3), (98.6, 4), (99.8, -3), (0.2, 4))),
-        (-1.7, ((0.2, -2), (99.0, 2), (99.9, 5), (1.0, -4)))]
+CUTS = [
+    (-1.9, ((0.6, 4), (99.0, -2), (97.9, 4), (1.7, -4))),
+    (2.1, ((1.8, -2), (98.3, 4), (99.1, -4), (1.1, 4))),
+    (-1.4, ((0.5, -3), (98.7, 3), (99.0, 2), (1.5, -3))),
+]
+
 
 
 @dataclass(frozen=True)
@@ -143,5 +145,5 @@ def _tag(c, label, y):
     """A small label stuck on by hand."""
     width = fonts.measure(label, "strong", 15)
     with c.group(f'x="96.5%" y="{fmt(y)}" overflow="visible"', tag="svg"), c.group('transform="rotate(-2.5)"'):
-        c.add(f'<path fill="{NIGHT}" d="M{fmt(-width - 12)} -15L10 -17L8 9L{fmt(-width - 10)} 7Z"/>')
-        c.text(0, 0, label, "strong", 15, CYAN, anchor="end", clear=False)
+        c.add(f'<path fill="{RED}" d="M{fmt(-width - 12)} -15L10 -17L8 9L{fmt(-width - 10)} 7Z"/>')
+        c.text(0, 0, label, "strong", 15, PAPER, anchor="end", clear=False)

@@ -28,7 +28,7 @@ def demo_data(profile):
     today = dt.date.today()
     days = [{"date": (today - dt.timedelta(days=370 - i)).isoformat(),
              "count": max(0, int(rng.gauss(1 + i / 90, 4)))} for i in range(371)]
-    live = {"days": days, "languages": [("Python", 9), ("TypeScript", 6), ("JavaScript", 2)]}
+    live = {"days": days, "languages": [("Python", 90), ("TypeScript", 60), ("Java", 15), ("JavaScript", 12), ("Shell", 4)]}
     repos = {p["repo"]: {"stars": rng.randint(0, 9), "weeks": [max(0, int(rng.gauss(6, 9))) for _ in range(16)]}
              for p in profile["projects"]}
     repo = profile["projects"][0]["repo"]
@@ -80,7 +80,7 @@ def main() -> int:
     for k, p in enumerate(profile["projects"]):
         page.append((f"project-{p['slug']}", projects.H, f"https://github.com/{p['repo']}", lambda y, sea, k=k, p=p:
                      projects.build(p, repos[p["repo"]], p["slug"] == busiest, k, y, sea)))
-    page.append(("year", year.H, None, lambda y, sea: year.build(live, y, sea)))
+    page.append(("year", year.H, None, lambda y, sea: year.build(live, profile["languages"]["also"], y, sea)))
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

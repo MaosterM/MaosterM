@@ -23,7 +23,7 @@ SWAY = [(0, 0), (1.3, 5), (0.4, -6), (-1.1, 3)]      # the same crests a moment 
 FRONT_WAVE = [(0, 446), (13, 428), (24, 458), (37, 432), (50, 460), (62, 430), (74, 456), (87, 424), (100, 452)]
 
 # ── Light from above, as long leaning planes: corners, and how strongly they show ──
-SHAFTS = [([(54, 470), (69, 470), (38, 1250), (14, 1270)], 0.13), ([(82, 470), (88, 470), (72, 1210), (62, 1220)], 0.10),
+SHAFTS = [([(54, 470), (69, 470), (36, 1320), (11, 1340)], 0.13), ([(82, 470), (88, 470), (70, 1280), (60, 1290)], 0.10),
           ([(20, 470), (25, 470), (0, 1180), (0, 980)], 0.08)]
 
 # ── The moon: where its centre sits and how big it is, on wide and narrow screens ──

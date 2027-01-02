@@ -1,4 +1,4 @@
-# ── Year: the total, and a word with one letter per month ───────────────────
+# ── Year: the total, the languages, and a word with one letter per month ────
 # GitHub's yearly calendar touches 13 months: the same month last year through
 # this one. CONTRIBUTIONS has 13 letters. As in the hero, the slab's upper edge
 # is the average, and it is also where the page ends.
@@ -7,13 +7,13 @@ import datetime as dt
 from dataclasses import dataclass
 from math import sqrt
 
-from . import motion
+from . import fonts, languages, motion
 from .canvas import Canvas, fmt, outline
 from .hero import split_ink
 from .letters import letter
-from .theme import COBALT, CYAN, NIGHT, PAPER, SHADE
+from .theme import COBALT, CYAN, DIM, NIGHT, PAPER
 
-H = 376
+H = 432
 WORD = "CONTRIBUTIONS"
 
 
@@ -32,8 +32,9 @@ class Layout:
     edge: float             # outline around the letters, both sides together
 
 
-WIDE = Layout(831, 4.0, 306, 66, 180, 64, 100, 92, 15, 16, 7)
-NARROW = Layout(309, 5.5, 322, 42, 196, 42, 86, 64, 11.5, 12, 3)
+# `high` is as tall as a month can be without touching the languages card, whichever month it is
+WIDE = Layout(831, 4.0, 385, 66, 150, 42, 104, 92, 15, 16, 7)
+NARROW = Layout(309, 4.6, 387, 42, 104, 40, 52, 50, 11.5, 12, 3)
 
 
 def months(days, n=len(WORD)):
@@ -49,23 +50,21 @@ def months(days, n=len(WORD)):
     return [(f"{k:%b}", totals.get(f"{k:%Y-%m}", 0)) for k in reversed(keys)]
 
 
-def build(live, y, scene) -> str:
+def build(live, also, y, scene) -> str:
     data = months(live["days"])
     total = sum(d["count"] for d in live["days"])
-    langs = [name for name, _ in live["languages"][:3]]
-    mostly = f"Mostly {_list(langs)}." if langs else ""
-    c = Canvas(H, f"{total:,} contributions in the last twelve months. {mostly}".strip(), scene)
+    big, rest = languages.ranked(live["languages"], also)
+    c = Canvas(H, f"{total:,} contributions in the last twelve months. {languages.describe(big, rest)}".strip(), scene)
     for cls, lay in (("wide", WIDE), ("narrow", NARROW)):
-        with c.only(cls), c.group(f'transform="skewY(-{fmt(lay.skew)})"'):
-            _chart(c, data, total, mostly if cls == "wide" else "", lay, cls, y)
+        with c.only(cls):
+            with c.group(f'transform="skewY(-{fmt(lay.skew)})"'):
+                _chart(c, data, total, lay, cls, y)
+            if big:
+                languages.card(c, big, rest, cls, y)
     return c.render()
 
 
-def _list(names):
-    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
-
-
-def _chart(c, data, total, mostly, lay, cls, y):
+def _chart(c, data, total, lay, cls, y):
     n = len(WORD)
     peak = max(1, *(v for _, v in data))
     heights = [lay.low + (lay.high - lay.low) * sqrt(v / peak) for _, v in data]
@@ -73,7 +72,12 @@ def _chart(c, data, total, mostly, lay, cls, y):
     start = motion.hit(y + lay.base - lay.high)
     c.add(split_ink(f"l-{cls}", top, PAPER, COBALT) + split_ink(f"f-{cls}", top, PAPER, NIGHT)
           + split_ink(f"e-{cls}", top, NIGHT, PAPER))
-    c.text(4, lay.total_y, f"{total:,}", "head", lay.total_size, PAPER, extra=outline(NIGHT, 11))
+    # ── The total: a longer number gets smaller, not wider. Its caption sits under it, or beside it on a phone ──
+    figure, room = f"{total:,}", languages.LAYOUTS["wide"].left / 100 * c.narrow_below - 12
+    size = lay.total_size * min(1, room / fonts.measure(figure, "head", lay.total_size))
+    c.text(4, lay.total_y, figure, "head", size, PAPER, extra=outline(NIGHT, 11))
+    note = (7, lay.total_y + 27) if cls == "wide" else (fonts.measure(figure, "head", size) + 15, lay.total_y)
+    c.text(*note, "in the last year", "label", languages.LAYOUTS[cls].text, DIM)
     with c.fluid(u):
         c.add(f'<path fill="{NIGHT}" d="M0 {fmt(top + 26)}L{fmt(u)} {fmt(top - 30)}V{fmt(floor - 20)}L0 {fmt(floor - 20)}Z"/>'
               f'<path fill="{CYAN}" d="M0 {fmt(top - 11)}L{fmt(u)} {fmt(top + 14)}V{fmt(floor - 20)}L0 {fmt(floor - 20)}Z"/>')
@@ -94,8 +98,6 @@ def _chart(c, data, total, mostly, lay, cls, y):
             c.add(f'<path class="rest" d="{pose}"/>'
                   f'<path class="move" d="{pose}">{motion.animate("d", frames) if data[i][1] else ""}</path>')
     _labels(c, data, heights, top, peak, lay, cls, start + n * 0.05 + 0.3)
-    if mostly:
-        c.text("99.5%", lay.base + 52, mostly, "label", 15, SHADE, anchor="end", clear=False)
 
 
 def _labels(c, data, heights, top, peak, lay, cls, back):
